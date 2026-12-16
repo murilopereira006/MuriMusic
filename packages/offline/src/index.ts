@@ -6,3 +6,4 @@ export * from './scheduler';
 export * from './promote';
 export * from './collections';
 export * from './cache';
+export * from './library';
