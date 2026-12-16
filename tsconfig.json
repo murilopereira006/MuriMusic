@@ -5,6 +5,7 @@
     "packages/*/src",
     "tests",
     "scripts",
+    "docker",
     "*.config.ts",
     "apps/*/*.config.ts"
   ]

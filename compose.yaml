@@ -3,7 +3,6 @@
 # Every service sits behind a profile so `docker compose up` starts nothing by accident.
 name: muri
 
-# no-new-privileges is deliberately absent: it makes exec fail under the snap Docker AppArmor profile on this host.
 x-common: &common
   user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
   working_dir: /work
@@ -59,8 +58,71 @@ services:
       MURI_KEY_ALIAS:
       MURI_KEY_PASSWORD:
 
+  # --- integration test stack: a real Navidrome with generated, fictional music -------------------
+  # One-shot, offline, root-only for the first write into fresh named volumes (they start root-owned).
+  music-seed:
+    profiles: [integration]
+    image: muri/frontend:dev
+    user: '0:0'
+    working_dir: /work
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    volumes:
+      - .:/work:ro
+      - navidrome-music:/music
+      - navidrome-data:/data
+    command:
+      - sh
+      - -c
+      - bun docker/scripts/seed-music.ts /music && chown ${HOST_UID:-1000}:${HOST_GID:-1000} /data
+    network_mode: none
+
+  navidrome:
+    profiles: [integration]
+    image: deluan/navidrome:0.58.5
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_LOGLEVEL: warn
+      ND_SCANNER_SCHEDULE: '0'
+      ND_ENABLEINSIGHTSCOLLECTOR: 'false' # no telemetry
+      ND_ENABLEGRAVATAR: 'false'
+      ND_ENABLEEXTERNALSERVICES: 'false' # no calls to Last.fm/Spotify/etc.
+    volumes:
+      - navidrome-music:/music:ro
+      - navidrome-data:/data
+    expose: ['4533'] # internal network only, never published
+    depends_on:
+      music-seed: { condition: service_completed_successfully }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:4533/ping']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  integration:
+    <<: *common
+    profiles: [integration]
+    image: muri/frontend:dev
+    volumes:
+      - .:/work
+      - bun-cache:/cache/bun
+    environment:
+      NAVIDROME_URL: http://navidrome:4533
+      NAVIDROME_TEST_USER: muri-test
+      NAVIDROME_TEST_PASSWORD: test-only-not-a-secret
+    command: ['bun', 'x', 'vitest', 'run', '--project', 'live']
+    depends_on:
+      navidrome: { condition: service_healthy }
+
 volumes:
   bun-cache:
   cargo-cache:
   cargo-target:
   gradle-cache:
+  navidrome-music:
+  navidrome-data:

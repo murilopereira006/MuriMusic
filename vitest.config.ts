@@ -2,16 +2,33 @@ import { defineConfig } from 'vitest/config';
 
 const shared = { globals: false, restoreMocks: true } as const;
 
+/** Real Navidrome, only inside the compose `integration` profile (NAVIDROME_URL is set there). */
+const live = process.env['NAVIDROME_URL']
+  ? [
+      {
+        test: {
+          ...shared,
+          name: 'live',
+          environment: 'node',
+          include: ['tests/live/**/*.test.ts'],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
+        },
+      },
+    ]
+  : [];
+
 export default defineConfig({
   test: {
     projects: [
+      ...live,
       {
         test: {
           ...shared,
           name: 'node',
           environment: 'node',
-          include: ['{packages,apps,tests,scripts}/**/*.test.ts'],
-          exclude: ['tests/e2e/**', '**/node_modules/**'],
+          include: ['{packages,apps,tests,scripts,docker}/**/*.test.ts'],
+          exclude: ['tests/e2e/**', 'tests/live/**', '**/node_modules/**'],
         },
       },
       {
