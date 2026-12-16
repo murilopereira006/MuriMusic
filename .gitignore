@@ -22,3 +22,5 @@ playwright-report/
 test-results/
 graphify-out/
 artifacts/
+test-results/
+playwright-report/
