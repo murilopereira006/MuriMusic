@@ -19,3 +19,5 @@ export * from './lyrics';
 export * from './stream-utils';
 export * from './starred';
 export * from './playlists';
+export * from './play-queue';
+export * from './shares';
