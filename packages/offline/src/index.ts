@@ -7,3 +7,4 @@ export * from './promote';
 export * from './collections';
 export * from './cache';
 export * from './library';
+export * from './journal';
