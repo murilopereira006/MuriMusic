@@ -9,3 +9,5 @@ export * from './cache';
 export * from './library';
 export * from './journal';
 export * from './drafts';
+export * from './reconcile';
+export * from './opensubsonic-remote';
