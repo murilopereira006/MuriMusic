@@ -3,7 +3,7 @@ import type { MediaFilesPort } from './media-files';
 import type { MediaManifest } from './manifest';
 import type { EnqueueItem } from './scheduler';
 
-export type CollectionKind = 'album' | 'playlist';
+export type CollectionKind = 'album' | 'playlist' | 'track';
 
 /** Albums and playlists share an id space on servers; the kind keeps them apart locally. */
 export function collectionKey(kind: CollectionKind, id: string): string {

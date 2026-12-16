@@ -23,6 +23,8 @@ export interface Artifact {
   readonly sizeBytes: number;
   /** Local corruption check only; not proof of identity with the server. */
   readonly checksum: string;
+  /** Epoch ms of the last playback; drives LRU eviction of unpinned artifacts. */
+  readonly lastAccessMs?: number | undefined;
 }
 
 const artifactSchema = z.object({
@@ -31,6 +33,7 @@ const artifactSchema = z.object({
   fileName: z.string(),
   sizeBytes: z.number().int().min(0),
   checksum: z.string(),
+  lastAccessMs: z.number().optional(),
 });
 const documentSchema = z.object({
   artifacts: z.array(artifactSchema),
@@ -70,6 +73,24 @@ export class MediaManifest {
 
   find(trackId: string, quality: Quality): Artifact | null {
     return this.artifacts.get(keyOf(trackId, quality)) ?? null;
+  }
+
+  /** Tracks referenced by at least one collection (pinned: never evicted). */
+  pinnedTrackIds(): ReadonlySet<string> {
+    return new Set([...this.references.values()].flat());
+  }
+
+  async touch(trackId: string, quality: Quality, nowMs: number): Promise<void> {
+    const current = this.find(trackId, quality);
+    if (current === null) return;
+    await this.addArtifact({ ...current, lastAccessMs: nowMs });
+  }
+
+  async removeArtifacts(artifacts: readonly Artifact[]): Promise<void> {
+    if (artifacts.length === 0) return;
+    await this.commit(() => {
+      for (const a of artifacts) this.artifacts.delete(keyOf(a.trackId, a.quality));
+    });
   }
 
   referencesOf(collectionId: string): readonly string[] {
