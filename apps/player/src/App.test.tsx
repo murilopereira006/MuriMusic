@@ -1,5 +1,5 @@
 import { createI18n } from '@murimusic/i18n';
-import { FakePreferences, FakeSession, activeView } from '@murimusic/ui/testing';
+import { FakeCatalog, FakePreferences, FakeSession, activeView } from '@murimusic/ui/testing';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
@@ -11,7 +11,16 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
   const i18n = await createI18n('pt-BR');
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
-    <App i18n={i18n} router={router} services={{ session, preferences: new FakePreferences() }} />,
+    <App
+      i18n={i18n}
+      router={router}
+      services={{
+        session,
+        preferences: new FakePreferences(),
+        catalog: new FakeCatalog(),
+        offline: { downloadedAlbums: () => [] },
+      }}
+    />,
   );
   return session;
 }
@@ -27,7 +36,7 @@ describe('App', () => {
 
   it('renders the shell for an active session and navigates to every destination', async () => {
     await renderApp();
-    expect(await screen.findByRole('heading', { name: 'Início' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
     for (const name of ['Buscar', 'Biblioteca', 'Configurações']) {
       await userEvent.click(await screen.findByRole('link', { name }));
       expect(await screen.findByRole('heading', { name })).toBeInTheDocument();

@@ -11,6 +11,8 @@ import {
   type TauriInvoke,
 } from '@murimusic/platform';
 import { AtomicJsonStore, CredentialVault, type SecureStore } from '@murimusic/storage';
+import { ApiProvider } from './api-provider';
+import { createCatalogPort } from './catalog-adapter';
 import { MemorySecureStore } from '@murimusic/storage/testing';
 import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
@@ -81,13 +83,25 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
     await i18n.changeLanguage(initial.language);
   }
 
+  const transport = env.transport ?? new FetchTransport();
+  const vault = new CredentialVault(createSecureStore(env));
   const session = new SessionManager({
     store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'app'),
-    vault: new CredentialVault(createSecureStore(env)),
-    validator: new OpenSubsonicValidator({ transport: env.transport ?? new FetchTransport() }),
+    vault,
+    validator: new OpenSubsonicValidator({ transport }),
     cleaner: { clear: () => Promise.resolve() },
   });
   await session.restore();
+  const apis = new ApiProvider({ session, vault, transport });
 
-  return { services: { session: createSessionPort(session), preferences }, i18n, session };
+  return {
+    services: {
+      session: createSessionPort(session),
+      preferences,
+      catalog: createCatalogPort(apis),
+      offline: { downloadedAlbums: () => [] },
+    },
+    i18n,
+    session,
+  };
 }

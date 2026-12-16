@@ -1,9 +1,10 @@
-import { err, ok, type AppError, type Result } from '@murimusic/core';
+import { err, ok, type Album, type AppError, type Page, type Result } from '@murimusic/core';
 import { createI18n, I18nProvider, type Language } from '@murimusic/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
+import type { AlbumListKind, CatalogPort, HomeData } from './catalog/ports';
 import {
   ServicesProvider,
   type AppServices,
@@ -72,6 +73,43 @@ export class FakePreferences implements PreferencesPort {
   }
 }
 
+export const album = (id: string, name: string, artist = 'Artista'): Album => ({
+  id,
+  name,
+  artist,
+  coverArt: `cover-${id}`,
+});
+
+const EMPTY_PAGE: Result<Page<Album>, AppError> = ok({ items: [], nextOffset: null });
+
+export class FakeCatalog implements CatalogPort {
+  home: HomeData = {
+    recent: ok([]),
+    frequent: ok([]),
+    newest: ok([]),
+    starred: ok([]),
+    discover: ok([]),
+  };
+  homeCalls = 0;
+  /** When set, `loadHome` waits for it (to observe loading states). */
+  homeGate: Promise<void> | null = null;
+  pages: Result<Page<Album>, AppError>[] = [];
+  readonly albumListCalls: { kind: AlbumListKind; offset: number }[] = [];
+
+  async loadHome(): Promise<HomeData> {
+    this.homeCalls += 1;
+    if (this.homeGate !== null) await this.homeGate;
+    return this.home;
+  }
+  albumList(kind: AlbumListKind, offset: number): Promise<Result<Page<Album>, AppError>> {
+    this.albumListCalls.push({ kind, offset });
+    return Promise.resolve(this.pages.shift() ?? EMPTY_PAGE);
+  }
+  coverUrl(coverArt: string | undefined, size: number): string | undefined {
+    return coverArt === undefined ? undefined : `https://img.test/${coverArt}?s=${String(size)}`;
+  }
+}
+
 export function activeView(
   overrides: Partial<Extract<SessionView, { status: 'active' }>> = {},
 ): SessionView {
@@ -99,6 +137,8 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
   const services: AppServices = {
     session: new FakeSession(activeView()),
     preferences: new FakePreferences(),
+    catalog: new FakeCatalog(),
+    offline: { downloadedAlbums: () => [] },
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
