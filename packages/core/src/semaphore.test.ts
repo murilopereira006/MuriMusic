@@ -7,7 +7,7 @@ describe('Semaphore', () => {
     let active = 0;
     let peak = 0;
     const order: number[] = [];
-    const gates = Array.from({ length: 5 }, () => Promise.withResolvers<void>());
+    const gates = Array.from({ length: 5 }, () => Promise.withResolvers<undefined>());
     const tasks = gates.map((gate, i) =>
       sem.run(async () => {
         order.push(i);
@@ -20,7 +20,7 @@ describe('Semaphore', () => {
     );
     for (const gate of gates) {
       await Promise.resolve();
-      gate.resolve();
+      gate.resolve(undefined);
       await Promise.resolve();
     }
     expect(await Promise.all(tasks)).toEqual([0, 1, 2, 3, 4]);
