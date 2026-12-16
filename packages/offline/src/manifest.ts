@@ -72,6 +72,10 @@ export class MediaManifest {
     return this.artifacts.get(keyOf(trackId, quality)) ?? null;
   }
 
+  referencesOf(collectionId: string): readonly string[] {
+    return this.references.get(collectionId) ?? [];
+  }
+
   list(): readonly Artifact[] {
     return [...this.artifacts.values()];
   }

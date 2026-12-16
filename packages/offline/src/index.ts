@@ -4,3 +4,4 @@ export * from './media-files';
 export * from './transfer';
 export * from './scheduler';
 export * from './promote';
+export * from './collections';
