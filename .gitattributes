@@ -1,0 +1,5 @@
+# Generated platform scaffolding: skip whitespace checks
+apps/player/android/** -whitespace
+apps/player/ios/** -whitespace
+apps/player/src-tauri/** -whitespace
+*.bat text eol=crlf
