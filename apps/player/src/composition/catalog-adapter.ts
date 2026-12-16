@@ -1,4 +1,4 @@
-import { err, type AppError, type Result } from '@murimusic/core';
+import { err, ok, type AppError, type Result } from '@murimusic/core';
 import type { AlbumListKind, CatalogPort, HomeData } from '@murimusic/ui';
 import type { ApiSet } from './api-provider';
 
@@ -6,6 +6,18 @@ export interface ApiSource {
   get(): Promise<Result<ApiSet, AppError>>;
   peek(): ApiSet | null;
   onChange(listener: () => void): () => void;
+}
+
+/** Biographies from Last.fm come with HTML links; the UI shows plain text only. */
+export function plainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim();
 }
 
 const COVER_CACHE_LIMIT = 500;
@@ -53,6 +65,27 @@ export function createCatalogPort(source: ApiSource): CatalogPort {
       const apis = await source.get();
       if (!apis.ok) return apis;
       return apis.value.search.getSongsByGenre(genre, { count: 50, offset }, signal);
+    },
+    async album(id, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.browse.getAlbum(id, signal);
+    },
+    async artist(id, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.browse.getArtist(id, signal);
+    },
+    async artistInfo(id, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      const info = await apis.value.home.getArtistInfo(id, signal);
+      return info.ok ? ok({ ...info.value, biography: plainText(info.value.biography) }) : info;
+    },
+    async topSongs(artistName, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.home.getTopSongs(artistName, 10, signal);
     },
     coverUrl(coverArt, size) {
       if (coverArt === undefined) return undefined;

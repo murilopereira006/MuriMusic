@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
-import { FetchTransport, type HttpTransport } from '@murimusic/opensubsonic';
+import { FetchTransport, type BinaryTransport, type HttpTransport } from '@murimusic/opensubsonic';
+import { MemoryMediaFiles } from '@murimusic/offline/testing';
 import {
   BridgeSecureStore,
   LocalStorageFileSystem,
@@ -16,8 +17,11 @@ import { createCatalogPort } from './catalog-adapter';
 import { MemorySecureStore } from '@murimusic/storage/testing';
 import { PlayerController } from '@murimusic/audio';
 import { MachineAudioEngine } from '@murimusic/audio/testing';
+import { err } from '@murimusic/core';
 import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
+import { AccountDownloads } from './account-downloads';
+import { DownloadsService } from './downloads-service';
 import { createPreferences } from './preferences';
 import { createPlayerPort } from './player-adapter';
 import { createSessionPort } from './session-adapter';
@@ -37,6 +41,8 @@ export interface RuntimeEnvironment {
   readonly tauriInvoke?: TauriInvoke;
   /** Replaceable HTTP transport (tests, native HTTP); defaults to fetch. */
   readonly transport?: HttpTransport;
+  /** Replaceable binary transport for media downloads; defaults to fetch. */
+  readonly binaryTransport?: BinaryTransport;
 }
 
 export interface Bootstrapped {
@@ -104,13 +110,48 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
   });
   await controller.start();
 
+  // Media files live in memory on the web harness; native file adapters replace this per platform.
+  const files = new MemoryMediaFiles();
+  const downloads = new AccountDownloads(async () => {
+    const state = session.getState();
+    if (state.status !== 'active') return err({ kind: 'auth', code: 40 });
+    const api = await apis.get();
+    if (!api.ok) return api;
+    return DownloadsService.create({
+      store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'offline'),
+      scope: state.profile.scope,
+      files,
+      binary: env.binaryTransport ?? new FetchTransport(),
+      dir: 'media',
+      client: () => api.value.client,
+      canDownload: () => {
+        const current = session.getState();
+        return current.status === 'active' && current.capabilities.permissions.download;
+      },
+      prefs: env.storage,
+      playingTrackIds: () => {
+        const view = controller.getState();
+        return new Set(
+          view.queue.filter((e) => e.entryId === view.currentEntryId).map((e) => e.track.id),
+        );
+      },
+    });
+  });
+  const syncDownloads = (): void => {
+    if (session.getState().status === 'active') void downloads.activate();
+    else downloads.deactivate();
+  };
+  session.subscribe(syncDownloads);
+  syncDownloads();
+
   return {
     services: {
       session: createSessionPort(session),
       preferences,
       catalog: createCatalogPort(apis),
-      offline: { downloadedAlbums: () => [], searchTracks: () => [] },
+      offline: downloads,
       player: createPlayerPort(controller),
+      downloads,
     },
     i18n,
     session,

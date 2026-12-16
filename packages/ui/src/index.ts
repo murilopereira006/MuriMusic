@@ -27,3 +27,6 @@ export * from './components/track-row';
 export * from './components/virtual-list';
 export * from './search/search-page';
 export * from './search/genre-page';
+export * from './downloads/ports';
+export * from './artist/album-page';
+export * from './artist/artist-page';

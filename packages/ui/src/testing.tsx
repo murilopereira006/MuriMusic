@@ -2,6 +2,8 @@ import {
   err,
   ok,
   type Album,
+  type Artist,
+  type Quality,
   type AppError,
   type Genre,
   type Page,
@@ -15,7 +17,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
-import type { AlbumListKind, CatalogPort, HomeData, SearchResultsView } from './catalog/ports';
+import type {
+  AlbumDetailView,
+  AlbumListKind,
+  ArtistDetailView,
+  ArtistInfoView,
+  CatalogPort,
+  HomeData,
+  SearchResultsView,
+} from './catalog/ports';
+import {
+  EMPTY_DOWNLOADS_VIEW,
+  collectionId,
+  type CollectionRef,
+  type DownloadsPort,
+  type DownloadsView,
+} from './downloads/ports';
 import type { PlayerPort } from './player/ports';
 import {
   ServicesProvider,
@@ -84,6 +101,8 @@ export class FakePreferences implements PreferencesPort {
     });
   }
 }
+
+export const artistOf = (id: string, name: string): Artist => ({ id, name });
 
 export const album = (id: string, name: string, artist = 'Artista'): Album => ({
   id,
@@ -177,6 +196,80 @@ export class FakePlayer implements PlayerPort {
   }
 }
 
+export const EMPTY_DOWNLOADS = EMPTY_DOWNLOADS_VIEW;
+
+export class FakeDownloads implements DownloadsPort {
+  readonly requests: { ref: CollectionRef; ids: string[] }[] = [];
+  readonly removed: string[] = [];
+  readonly calls: string[] = [];
+  downloadResult: Result<void, AppError> = ok(undefined);
+  private listeners = new Set<() => void>();
+  constructor(private view: DownloadsView = EMPTY_DOWNLOADS) {}
+
+  getView(): DownloadsView {
+    return this.view;
+  }
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  set(view: DownloadsView): void {
+    this.view = view;
+    this.listeners.forEach((l) => {
+      l();
+    });
+  }
+  download(ref: CollectionRef, tracks: readonly Track[]): Promise<Result<void, AppError>> {
+    this.requests.push({ ref, ids: tracks.map((t) => t.id) });
+    if (this.downloadResult.ok) {
+      this.set({
+        ...this.view,
+        collections: {
+          ...this.view.collections,
+          [collectionId(ref)]: { downloaded: 0, total: tracks.length },
+        },
+      });
+    }
+    return Promise.resolve(this.downloadResult);
+  }
+  remove(ref: CollectionRef): Promise<void> {
+    this.removed.push(collectionId(ref));
+    const rest = Object.fromEntries(
+      Object.entries(this.view.collections).filter(([key]) => key !== collectionId(ref)),
+    );
+    this.set({ ...this.view, collections: rest });
+    return Promise.resolve();
+  }
+  setQuality(quality: Quality): void {
+    this.calls.push(`quality:${quality}`);
+    this.set({ ...this.view, quality });
+  }
+  setWifiOnly(value: boolean): void {
+    this.calls.push(`wifiOnly:${String(value)}`);
+    this.set({ ...this.view, wifiOnly: value });
+  }
+  clearCache(): Promise<void> {
+    this.calls.push('clearCache');
+    return Promise.resolve();
+  }
+  pause(id: string): Promise<void> {
+    this.calls.push(`pause:${id}`);
+    return Promise.resolve();
+  }
+  resume(id: string): Promise<void> {
+    this.calls.push(`resume:${id}`);
+    return Promise.resolve();
+  }
+  retry(id: string): Promise<void> {
+    this.calls.push(`retry:${id}`);
+    return Promise.resolve();
+  }
+  cancel(id: string): Promise<void> {
+    this.calls.push(`cancel:${id}`);
+    return Promise.resolve();
+  }
+}
+
 export class FakeCatalog implements CatalogPort {
   home: HomeData = {
     recent: ok([]),
@@ -199,6 +292,10 @@ export class FakeCatalog implements CatalogPort {
   readonly searchCalls: string[] = [];
   genrePages: Result<Page<Track>, AppError>[] = [];
   readonly genreCalls: { genre: string; offset: number }[] = [];
+  albumResult: Result<AlbumDetailView, AppError> = err({ kind: 'not_found' });
+  artistResult: Result<ArtistDetailView, AppError> = err({ kind: 'not_found' });
+  artistInfoResult: Result<ArtistInfoView, AppError> = ok({ biography: '', similarArtists: [] });
+  topSongsResult: Result<readonly Track[], AppError> = ok([]);
 
   async loadHome(): Promise<HomeData> {
     this.homeCalls += 1;
@@ -219,6 +316,18 @@ export class FakeCatalog implements CatalogPort {
   songsByGenre(genre: string, offset: number): Promise<Result<Page<Track>, AppError>> {
     this.genreCalls.push({ genre, offset });
     return Promise.resolve(this.genrePages.shift() ?? ok({ items: [], nextOffset: null }));
+  }
+  album(): Promise<Result<AlbumDetailView, AppError>> {
+    return Promise.resolve(this.albumResult);
+  }
+  artist(): Promise<Result<ArtistDetailView, AppError>> {
+    return Promise.resolve(this.artistResult);
+  }
+  artistInfo(): Promise<Result<ArtistInfoView, AppError>> {
+    return Promise.resolve(this.artistInfoResult);
+  }
+  topSongs(): Promise<Result<readonly Track[], AppError>> {
+    return Promise.resolve(this.topSongsResult);
   }
   coverUrl(coverArt: string | undefined, size: number): string | undefined {
     return coverArt === undefined ? undefined : `https://img.test/${coverArt}?s=${String(size)}`;
@@ -255,6 +364,7 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
     catalog: new FakeCatalog(),
     offline: { downloadedAlbums: () => [], searchTracks: () => [] },
     player: new FakePlayer(),
+    downloads: new FakeDownloads(),
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -1,6 +1,7 @@
 import { createI18n } from '@murimusic/i18n';
 import {
   FakeCatalog,
+  FakeDownloads,
   FakePlayer,
   FakePreferences,
   FakeSession,
@@ -26,6 +27,7 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
         catalog: new FakeCatalog(),
         offline: { downloadedAlbums: () => [], searchTracks: () => [] },
         player: new FakePlayer(),
+        downloads: new FakeDownloads(),
       }}
     />,
   );

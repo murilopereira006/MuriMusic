@@ -1,7 +1,8 @@
-import type { AppError, Result } from '@murimusic/core';
+import type { AppError, PlaybackState, Result } from '@murimusic/core';
 import type { Language } from '@murimusic/i18n';
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import type { CatalogPort, OfflineCatalogPort } from './catalog/ports';
+import type { DownloadsPort, DownloadsView } from './downloads/ports';
 import type { PlayerPort } from './player/ports';
 import type { ThemeMode } from './theme';
 
@@ -53,6 +54,7 @@ export interface AppServices {
   readonly catalog: CatalogPort;
   readonly offline: OfflineCatalogPort;
   readonly player: PlayerPort;
+  readonly downloads: DownloadsPort;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);
@@ -86,5 +88,21 @@ export function usePreferences(): PreferencesView {
   return useSyncExternalStore(
     (listener) => preferences.subscribe(listener),
     () => preferences.getView(),
+  );
+}
+
+export function useDownloads(): DownloadsView {
+  const { downloads } = useServices();
+  return useSyncExternalStore(
+    (listener) => downloads.subscribe(listener),
+    () => downloads.getView(),
+  );
+}
+
+export function usePlayerView(): PlaybackState {
+  const { player } = useServices();
+  return useSyncExternalStore(
+    (listener) => player.subscribe(listener),
+    () => player.getView(),
   );
 }

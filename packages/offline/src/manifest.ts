@@ -93,6 +93,11 @@ export class MediaManifest {
     });
   }
 
+  /** Ids of every collection that currently pins tracks. */
+  referenceKeys(): readonly string[] {
+    return [...this.references.keys()];
+  }
+
   referencesOf(collectionId: string): readonly string[] {
     return this.references.get(collectionId) ?? [];
   }

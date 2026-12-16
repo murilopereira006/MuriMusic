@@ -1,5 +1,6 @@
 import { err, ok, type AppError, type Result } from '@murimusic/core';
 import {
+  BrowsingApi,
   HomeApi,
   SearchApi,
   SubsonicClient,
@@ -14,6 +15,7 @@ export interface ApiSet {
   readonly client: SubsonicClient;
   readonly capabilities: ServerCapabilities;
   readonly home: HomeApi;
+  readonly browse: BrowsingApi;
   readonly search: SearchApi;
 }
 
@@ -75,6 +77,7 @@ export class ApiProvider {
       client,
       capabilities: state.capabilities,
       home: new HomeApi(client),
+      browse: new BrowsingApi(client),
       search: new SearchApi(client),
     };
     this.cached = { key: state, apis };

@@ -1,6 +1,8 @@
 import { useT, type MessageKey } from '@murimusic/i18n';
 import {
   AlbumListPage,
+  AlbumPage,
+  ArtistPage,
   AppShell,
   GenrePage,
   HomePage,
@@ -31,6 +33,8 @@ export const appRoutes: RouteObject[] = [
       { path: '/albums/:kind', element: <AlbumListPage /> },
       { path: '/search', element: <SearchPage /> },
       { path: '/genre/:name', element: <GenrePage /> },
+      { path: '/album/:id', element: <AlbumPage /> },
+      { path: '/artist/:id', element: <ArtistPage /> },
       { path: '/library', element: <PlaceholderPage titleKey="nav.library" /> },
       { path: '/settings', element: <SettingsPage /> },
     ],

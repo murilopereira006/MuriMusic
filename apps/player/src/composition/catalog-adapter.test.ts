@@ -4,10 +4,11 @@ import {
   SubsonicClient,
   type HomeApi,
   type SearchApi,
+  type BrowsingApi,
 } from '@murimusic/opensubsonic';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiSet } from './api-provider';
-import { createCatalogPort, type ApiSource } from './catalog-adapter';
+import { createCatalogPort, plainText, type ApiSource } from './catalog-adapter';
 
 const client = new SubsonicClient({
   baseUrl: 'https://music.example.test/navidrome',
@@ -38,11 +39,13 @@ function source(apis: Result<ApiSet, AppError>, peek: ApiSet | null = null) {
 function apiSet(
   home: Partial<Pick<HomeApi, 'loadHome' | 'getAlbumList'>>,
   search: Partial<Pick<SearchApi, 'search' | 'getGenres' | 'getSongsByGenre'>> = {},
+  browse: Partial<Pick<BrowsingApi, 'getAlbum' | 'getArtist'>> = {},
 ): ApiSet {
   return {
     client,
     capabilities: {} as ApiSet['capabilities'],
     home: home as HomeApi,
+    browse: browse as BrowsingApi,
     search: search as SearchApi,
   };
 }
@@ -113,5 +116,13 @@ describe('createCatalogPort', () => {
     expect(
       createCatalogPort(source(ok(apiSet({})), null).value).coverUrl('c1', 300),
     ).toBeUndefined();
+  });
+});
+
+describe('plainText', () => {
+  it('removes markup and decodes common entities', () => {
+    expect(
+      plainText('Banda <a href="https://x.test">Last.fm</a> &amp; amigos &quot;ok&quot;'),
+    ).toBe('Banda Last.fm & amigos "ok"');
   });
 });

@@ -1,5 +1,22 @@
 import type { Album, AppError, Artist, Genre, Page, Result, Track } from '@murimusic/core';
 
+export interface AlbumDetailView {
+  readonly album: Album;
+  readonly tracks: readonly Track[];
+  /** Tracks grouped by disc (ascending). */
+  readonly discs: readonly { readonly number: number; readonly tracks: readonly Track[] }[];
+}
+
+export interface ArtistDetailView {
+  readonly artist: Artist;
+  readonly albums: readonly Album[];
+}
+
+export interface ArtistInfoView {
+  readonly biography: string;
+  readonly similarArtists: readonly Artist[];
+}
+
 export type AlbumListKind = 'recent' | 'frequent' | 'newest' | 'starred' | 'random';
 
 type Section = Result<readonly Album[], AppError>;
@@ -34,6 +51,10 @@ export interface CatalogPort {
     offset: number,
     signal?: AbortSignal,
   ): Promise<Result<Page<Track>, AppError>>;
+  album(id: string, signal?: AbortSignal): Promise<Result<AlbumDetailView, AppError>>;
+  artist(id: string, signal?: AbortSignal): Promise<Result<ArtistDetailView, AppError>>;
+  artistInfo(id: string, signal?: AbortSignal): Promise<Result<ArtistInfoView, AppError>>;
+  topSongs(artistName: string, signal?: AbortSignal): Promise<Result<readonly Track[], AppError>>;
   /** Short-lived authenticated artwork URL, valid in memory only; `undefined` without artwork. */
   coverUrl(coverArt: string | undefined, size: number): string | undefined;
 }
