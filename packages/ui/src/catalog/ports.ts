@@ -54,6 +54,8 @@ export interface CatalogPort {
   album(id: string, signal?: AbortSignal): Promise<Result<AlbumDetailView, AppError>>;
   artist(id: string, signal?: AbortSignal): Promise<Result<ArtistDetailView, AppError>>;
   artistInfo(id: string, signal?: AbortSignal): Promise<Result<ArtistInfoView, AppError>>;
+  /** Songs similar to `trackId` (radio). Empty when the server has no suggestions. */
+  similarSongs(trackId: string, signal?: AbortSignal): Promise<Result<readonly Track[], AppError>>;
   topSongs(artistName: string, signal?: AbortSignal): Promise<Result<readonly Track[], AppError>>;
   /** Short-lived authenticated artwork URL, valid in memory only; `undefined` without artwork. */
   coverUrl(coverArt: string | undefined, size: number): string | undefined;

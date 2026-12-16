@@ -1,4 +1,5 @@
 import { useT } from '@murimusic/i18n';
+import { ListMusic } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../components/button';
@@ -90,6 +91,13 @@ export function PlayerPage() {
       </div>
 
       <TransportControls />
+      <Link
+        to="/queue"
+        className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-[var(--color-surface-2)]"
+      >
+        <ListMusic aria-hidden="true" className="size-5" />
+        {t('queue.open')}
+      </Link>
     </article>
   );
 }

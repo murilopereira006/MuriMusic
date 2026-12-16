@@ -17,4 +17,6 @@ export interface PlayerPort {
   moveEntry(entryId: string, toIndex: number): Promise<void>;
   removeEntry(entryId: string): Promise<void>;
   clear(): Promise<void>;
+  /** Starts playing the queue entry with this id (keeps the queue as it is). */
+  jumpTo(entryId: string): Promise<void>;
 }

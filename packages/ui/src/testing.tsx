@@ -204,6 +204,9 @@ export class FakePlayer implements PlayerPort {
   clear(): Promise<void> {
     return this.record('clear');
   }
+  jumpTo(entryId: string): Promise<void> {
+    return this.record(`jumpTo:${entryId}`);
+  }
 }
 
 export const EMPTY_DOWNLOADS = EMPTY_DOWNLOADS_VIEW;
@@ -359,6 +362,8 @@ export class FakeCatalog implements CatalogPort {
   artistResult: Result<ArtistDetailView, AppError> = err({ kind: 'not_found' });
   artistInfoResult: Result<ArtistInfoView, AppError> = ok({ biography: '', similarArtists: [] });
   topSongsResult: Result<readonly Track[], AppError> = ok([]);
+  similarResult: Result<readonly Track[], AppError> = ok([]);
+  readonly similarCalls: string[] = [];
 
   async loadHome(): Promise<HomeData> {
     this.homeCalls += 1;
@@ -388,6 +393,10 @@ export class FakeCatalog implements CatalogPort {
   }
   artistInfo(): Promise<Result<ArtistInfoView, AppError>> {
     return Promise.resolve(this.artistInfoResult);
+  }
+  similarSongs(trackId: string): Promise<Result<readonly Track[], AppError>> {
+    this.similarCalls.push(trackId);
+    return Promise.resolve(this.similarResult);
   }
   topSongs(): Promise<Result<readonly Track[], AppError>> {
     return Promise.resolve(this.topSongsResult);

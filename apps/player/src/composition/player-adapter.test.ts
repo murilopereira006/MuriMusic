@@ -74,4 +74,17 @@ describe('createPlayerPort', () => {
     await controller.settled();
     expect(calls).toBeGreaterThan(0);
   });
+
+  it('jumps to a queue entry keeping the queue intact', async () => {
+    const { port, controller } = await setup();
+    await port.playTracks([t('a'), t('b'), t('c')], 0);
+    const target = port.getView().queue[2]?.entryId ?? '';
+    await port.jumpTo(target);
+    await controller.settled();
+    const view = port.getView();
+    expect(view.currentEntryId).toBe(target);
+    expect(view.queue.map((e) => e.track.id)).toEqual(['a', 'b', 'c']);
+    await port.jumpTo('missing');
+    expect(port.getView().currentEntryId).toBe(target);
+  });
 });

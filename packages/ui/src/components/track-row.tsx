@@ -5,6 +5,7 @@ import type { Track } from '@murimusic/core';
 import { cn } from '../cn';
 import { formatDuration } from '../lib/format';
 import { FavoriteButton } from '../library/favorite-button';
+import { TrackActions } from '../library/track-actions';
 import { Cover } from './cover';
 
 export interface TrackRowProps {
@@ -49,6 +50,7 @@ export function TrackRow({ track, coverUrl, onPlay, current = false, actions }: 
         {formatDuration(track.durationMs)}
       </span>
       <FavoriteButton target="track" id={track.id} title={track.title} />
+      <TrackActions track={track} />
       {actions}
     </div>
   );

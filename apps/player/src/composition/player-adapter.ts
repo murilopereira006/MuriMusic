@@ -35,5 +35,11 @@ export function createPlayerPort(
     moveEntry: (entryId, toIndex) => controller.moveEntry(entryId, toIndex),
     removeEntry: (entryId) => controller.removeEntry(entryId),
     clear: () => controller.clear(),
+    async jumpTo(entryId) {
+      const { queue } = controller.getState();
+      if (!queue.some((entry) => entry.entryId === entryId)) return;
+      await controller.replaceQueue(queue, entryId);
+      await controller.play();
+    },
   };
 }

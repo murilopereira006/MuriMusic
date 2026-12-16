@@ -38,3 +38,5 @@ export * from './library/playlist-page';
 export * from './player/mini-player';
 export * from './player/player-page';
 export * from './player/transport-controls';
+export * from './player/queue-page';
+export * from './library/track-actions';

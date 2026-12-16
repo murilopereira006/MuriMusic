@@ -82,6 +82,11 @@ export function createCatalogPort(source: ApiSource): CatalogPort {
       const info = await apis.value.home.getArtistInfo(id, signal);
       return info.ok ? ok({ ...info.value, biography: plainText(info.value.biography) }) : info;
     },
+    async similarSongs(trackId, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.home.getSimilarSongs(trackId, 30, signal);
+    },
     async topSongs(artistName, signal) {
       const apis = await source.get();
       if (!apis.ok) return apis;
