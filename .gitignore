@@ -1,2 +1,24 @@
 # Documentos de planejamento (fora do controle de versão e do acesso do Claude)
 muri-music-planejamento/
+
+node_modules/
+dist/
+coverage/
+target/
+build/
+.gradle/
+*.log
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.part
+.DS_Store
+Pods/
+DerivedData/
+playwright-report/
+test-results/
+graphify-out/
+artifacts/
