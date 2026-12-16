@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",
@@ -16,10 +17,12 @@
     "@capacitor/ios": "8.7.1",
     "@capacitor/network": "8.0.1",
     "@capacitor/share": "8.0.3",
+    "@tauri-apps/api": "2.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "8.7.1",
+    "@tauri-apps/cli": "2.13.1"
   }
 }

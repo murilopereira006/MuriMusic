@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run build"
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run build",
+    "build:desktop": "bun run --cwd apps/player tauri build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
