@@ -13,3 +13,4 @@ export * from './dto';
 export * from './mappers';
 export * from './parse';
 export * from './search';
+export * from './home';
