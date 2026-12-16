@@ -1,6 +1,6 @@
 # Relatório consolidado de implementação — Muri Music
 
-Gerado no commit `c963245` (S60). Todos os commits são locais. O B08 (este relatório) é o commit seguinte.
+Gerado no commit `c963245` (S60); atualizado após `f6d0462` (build Linux em Docker). Todos os commits são locais. O B08 (este relatório) é o commit seguinte.
 Nada abaixo foi inferido de dispositivo físico ou de servidor Navidrome real.
 
 ## 1. Resumo
@@ -100,7 +100,7 @@ Verificação responsiva: sem rolagem horizontal em 320, 375, 768, 1280 e 1920 p
 - `bun run audit:licenses`: 436 pacotes instalados, todos permissivos (MIT, Apache-2.0, ISC, BSD, BlueOak, 0BSD, Unlicense, CC0/CC-BY). Exceção documentada: `lightningcss` (MPL-2.0), ferramenta de build do Tailwind, sem modificação e não distribuída.
 - CSP estrita (`apps/player/csp.ts`) injetada no build e igual ao `tauri.conf.json` (teste). `connect-src` precisa aceitar qualquer host https porque o servidor é do usuário.
 - Sem telemetria; logs com redação; credenciais nunca em URL/log/armazenamento em texto.
-- `THIRD_PARTY_NOTICES.md` lista dependências diretas. **Não há** lista de crates Rust (sem toolchain, sem `Cargo.lock`) nem SBOM transitivo formal.
+- `THIRD_PARTY_NOTICES.md` lista dependências diretas. **Não há** lista de crates Rust nem auditoria de licenças/vulnerabilidades do `Cargo.lock` (`cargo deny`/`cargo audit` não rodados), nem SBOM transitivo formal.
 
 ## 5. Builds por plataforma
 
@@ -112,7 +112,7 @@ Verificação responsiva: sem rolagem horizontal em 320, 375, 768, 1280 e 1920 p
 | Windows               | **NOT RUN** — sem Rust/MSVC                                                                     |
 | Linux                 | **NOT RUN** — sem Rust                                                                          |
 
-Nenhum artefato foi gerado; `bun run artifacts:manifest` informa isso. Fluxo de assinatura Android e AltStore documentado em `docs/installation/`.
+Retomada em 16/12 com Docker: os instaladores Linux foram gerados (commit `f6d0462`, `Cargo.lock` agora versionado; o pin de Rust subiu de 1.88 para 1.92 porque as crates do Tauri exigem 1.92). Android, iOS e Windows seguem sem artefato. Fluxo de assinatura Android e AltStore documentado em `docs/installation/`.
 
 ## 6. Decisões arquiteturais
 
