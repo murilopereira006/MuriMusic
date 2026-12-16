@@ -70,6 +70,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@murimusic/core": "workspace:*",
+        "@murimusic/opensubsonic": "workspace:*",
         "@murimusic/storage": "workspace:*",
         "zod": "4.6.7",
       },
