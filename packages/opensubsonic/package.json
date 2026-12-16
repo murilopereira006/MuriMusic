@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@murimusic/core": "workspace:*",
+    "@noble/hashes": "2.5.0",
     "zod": "4.6.7"
   }
 }

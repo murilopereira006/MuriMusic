@@ -1,0 +1,106 @@
+import { err, isRetryable, ok, type AppError, type Result } from '@murimusic/core';
+import { authParams, cryptoRandomBytes, type AuthMethod, type RandomBytes } from './auth';
+import { endpointUrl, type BaseUrl } from './base-url';
+import { parseEnvelope, type ResponseBody } from './envelope';
+import { mapHttpStatus } from './http-errors';
+import { buildParams, type ParamList } from './params';
+import type { HttpTransport } from './transport';
+
+export const PROTOCOL_VERSION = '1.16.1';
+export const CLIENT_NAME = 'MuriMusic';
+const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_MAX_RETRIES = 2;
+const BACKOFF_BASE_MS = 500;
+
+export interface ClientOptions {
+  readonly baseUrl: BaseUrl;
+  readonly auth: AuthMethod;
+  readonly transport: HttpTransport;
+  readonly userAgent?: string;
+  readonly timeoutMs?: number;
+  readonly maxRetries?: number;
+  readonly randomBytes?: RandomBytes;
+  readonly now?: () => number;
+  readonly sleep?: (ms: number) => Promise<void>;
+  /** Uniform [0,1) source for backoff jitter. */
+  readonly random?: () => number;
+}
+
+export interface CallOptions {
+  readonly method?: 'GET' | 'POST';
+  readonly signal?: AbortSignal;
+  /** Safe to repeat. Defaults to true for GET and false for POST. */
+  readonly idempotent?: boolean;
+}
+
+export class SubsonicClient {
+  private readonly randomBytes: RandomBytes;
+  private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly random: () => number;
+
+  constructor(private readonly options: ClientOptions) {
+    this.randomBytes = options.randomBytes ?? cryptoRandomBytes;
+    this.now = options.now ?? Date.now;
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    this.random = options.random ?? Math.random;
+  }
+
+  async call(
+    endpoint: string,
+    params: ParamList,
+    options: CallOptions = {},
+  ): Promise<Result<ResponseBody, AppError>> {
+    const method = options.method ?? 'GET';
+    const idempotent = options.idempotent ?? method === 'GET';
+    const maxRetries = idempotent ? (this.options.maxRetries ?? DEFAULT_MAX_RETRIES) : 0;
+
+    let last: Result<ResponseBody, AppError> = err({ kind: 'unknown' });
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      last = await this.attempt(endpoint, params, method, options.signal);
+      if (last.ok || !isRetryable(last.error) || attempt === maxRetries) return last;
+      await this.sleep(this.delayFor(last.error, attempt));
+    }
+    return last;
+  }
+
+  private delayFor(error: AppError, attempt: number): number {
+    if (error.kind === 'rate_limited' && error.retryAfterMs !== undefined)
+      return error.retryAfterMs;
+    return Math.round(BACKOFF_BASE_MS * 2 ** attempt * (0.5 + this.random()));
+  }
+
+  private async attempt(
+    endpoint: string,
+    params: ParamList,
+    method: 'GET' | 'POST',
+    signal: AbortSignal | undefined,
+  ): Promise<Result<ResponseBody, AppError>> {
+    // Common parameters (and a fresh salt) are rebuilt for each attempt; specific ones travel in the body for POST.
+    const common = buildParams([
+      ['v', PROTOCOL_VERSION],
+      ['c', CLIENT_NAME],
+      ['f', 'json'],
+      ...authParams(this.options.auth, this.randomBytes),
+      ...(method === 'GET' ? params : []),
+    ]);
+    const url = `${endpointUrl(this.options.baseUrl, endpoint)}?${common.toString()}`;
+    const headers =
+      this.options.userAgent === undefined ? undefined : { 'User-Agent': this.options.userAgent };
+    const response = await this.options.transport.send({
+      method,
+      url,
+      timeoutMs: this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+      ...(headers === undefined ? {} : { headers }),
+      ...(method === 'POST' ? { body: buildParams(params).toString() } : {}),
+      ...(signal === undefined ? {} : { signal }),
+    });
+    if (!response.ok) return response;
+    const { status, headers: responseHeaders, body } = response.value;
+    if (status < 200 || status >= 300) {
+      return err(mapHttpStatus(status, endpoint, responseHeaders['retry-after'], this.now()));
+    }
+    const envelope = parseEnvelope(body);
+    return envelope.ok ? ok(envelope.value) : envelope;
+  }
+}
