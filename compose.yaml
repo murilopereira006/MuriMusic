@@ -37,7 +37,30 @@ services:
       - cargo-target:/cache/target
       - ./dist-artifacts:/out
 
+  android-builder:
+    <<: *common
+    profiles: [android]
+    build:
+      context: .
+      dockerfile: docker/android/Dockerfile
+      args:
+        # Read the Android SDK License, then export ANDROID_SDK_LICENSE=accepted yourself.
+        ANDROID_SDK_LICENSE: ${ANDROID_SDK_LICENSE:-not-accepted}
+    image: muri/android-builder:dev
+    volumes:
+      - .:/work
+      - bun-cache:/cache/bun
+      - gradle-cache:/cache/gradle
+      - ./dist-artifacts:/out
+    environment:
+      # Signing inputs are passed by the operator's shell, never baked into an image.
+      MURI_KEYSTORE_PATH:
+      MURI_KEYSTORE_PASSWORD:
+      MURI_KEY_ALIAS:
+      MURI_KEY_PASSWORD:
+
 volumes:
   bun-cache:
   cargo-cache:
   cargo-target:
+  gradle-cache:
