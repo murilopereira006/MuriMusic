@@ -4,6 +4,7 @@ import {
   HomeApi,
   LyricsApi,
   PlaylistApi,
+  ScrobbleApi,
   ShareApi,
   StarredApi,
   SearchApi,
@@ -24,6 +25,7 @@ export interface ApiSet {
   readonly playlists: PlaylistApi;
   readonly starred: StarredApi;
   readonly shares: ShareApi;
+  readonly scrobble: ScrobbleApi;
   readonly username: string;
   readonly search: SearchApi;
 }
@@ -90,6 +92,7 @@ export class ApiProvider {
       lyrics: new LyricsApi(client),
       playlists: new PlaylistApi(client, state.profile.username),
       starred: new StarredApi(client),
+      scrobble: new ScrobbleApi(client),
       shares: new ShareApi(client, { canShare: state.capabilities.permissions.share }),
       username: state.profile.username,
       search: new SearchApi(client),

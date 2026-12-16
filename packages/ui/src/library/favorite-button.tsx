@@ -54,7 +54,7 @@ export function FavoriteButton({ target, id, title }: FavoriteButtonProps) {
     const next = !current;
     setFailed(false);
     setOverride(next);
-    const result = await favorites.set(target, id, next);
+    const result = await favorites.set(target, id, next, title);
     if (!result.ok) {
       setOverride(null);
       setFailed(true);

@@ -7,6 +7,7 @@ import {
   type BrowsingApi,
   LyricsApi,
   PlaylistApi,
+  ScrobbleApi,
   ShareApi,
   StarredApi,
 } from '@murimusic/opensubsonic';
@@ -54,6 +55,7 @@ function apiSet(
     playlists: new PlaylistApi(client, 'ana'),
     starred: new StarredApi(client),
     shares: new ShareApi(client, { canShare: false }),
+    scrobble: new ScrobbleApi(client),
     username: 'ana',
     search: search as SearchApi,
   };

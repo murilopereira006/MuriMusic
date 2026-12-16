@@ -44,5 +44,7 @@ export interface FavoritesPort {
     target: FavoriteTarget,
     id: string,
     starred: boolean,
+    /** Name shown if the change has to wait in the offline queue. */
+    label: string,
   ): Promise<Result<'applied' | 'queued', AppError>>;
 }

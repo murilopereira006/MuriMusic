@@ -37,7 +37,7 @@ export interface PlaylistOfflineQueue {
   queueEdit(
     playlistId: string,
     edit: { rename?: string; removeIndex?: number; addTrackIds?: readonly string[] },
-    base: readonly string[],
+    base: { readonly name: string; readonly trackIds: readonly string[] },
   ): Promise<void>;
 }
 
@@ -48,7 +48,7 @@ export function createPlaylistsPort(
 ): PlaylistsPort {
   // Last known server order per playlist: edits are prepared against it so a concurrent change
   // surfaces as a conflict instead of silently removing the wrong entry.
-  const snapshots = new Map<string, readonly string[]>();
+  const snapshots = new Map<string, { name: string; trackIds: readonly string[] }>();
 
   const withApis = async <T>(
     action: (apis: ApiSet) => Promise<Result<T, AppError>>,
@@ -64,10 +64,10 @@ export function createPlaylistsPort(
       const loaded = await withApis(async (a) => {
         const detail = await a.playlists.getPlaylist(id, signal);
         if (!detail.ok) return detail;
-        snapshots.set(
-          id,
-          detail.value.tracks.map((t) => t.id),
-        );
+        snapshots.set(id, {
+          name: detail.value.playlist.name,
+          trackIds: detail.value.tracks.map((t) => t.id),
+        });
         const view: PlaylistView = {
           detail: detail.value,
           editable: canEditPlaylist(detail.value.playlist, a.username),
@@ -91,7 +91,7 @@ export function createPlaylistsPort(
       });
     },
     async rename(id, name) {
-      const base = snapshots.get(id) ?? [];
+      const base = snapshots.get(id) ?? { name: '', trackIds: [] };
       if (queue?.isOffline() === true) {
         await queue.queueEdit(id, { rename: name }, base);
         return queued();
@@ -99,7 +99,7 @@ export function createPlaylistsPort(
       return withApis(async (a) => fromEdit(await a.playlists.editPlaylist(id, { rename: name })));
     },
     async removeAt(id, index) {
-      const base = snapshots.get(id) ?? [];
+      const base = snapshots.get(id) ?? { name: '', trackIds: [] };
       if (queue?.isOffline() === true) {
         await queue.queueEdit(id, { removeIndex: index }, base);
         return queued();
@@ -109,13 +109,13 @@ export function createPlaylistsPort(
           await a.playlists.editPlaylist(
             id,
             { removeIndices: [index] },
-            { base: { playlistId: id, trackIds: base } },
+            { base: { playlistId: id, trackIds: base.trackIds } },
           ),
         ),
       );
     },
     async add(id, trackIds) {
-      const base = snapshots.get(id) ?? [];
+      const base = snapshots.get(id) ?? { name: '', trackIds: [] };
       if (queue?.isOffline() === true) {
         await queue.queueEdit(id, { addTrackIds: trackIds }, base);
         return queued();
@@ -139,7 +139,12 @@ export function createPlaylistsPort(
 
 export interface FavoritesOfflineQueue {
   readonly isOffline: () => boolean;
-  record(target: 'track' | 'album' | 'artist', id: string, starred: boolean): Promise<void>;
+  record(
+    target: 'track' | 'album' | 'artist',
+    id: string,
+    starred: boolean,
+    label: string,
+  ): Promise<void>;
 }
 
 export function createFavoritesPort(
@@ -155,9 +160,9 @@ export function createFavoritesPort(
         ? ok({ songs: media.value.songs, albums: media.value.albums, artists: media.value.artists })
         : media;
     },
-    async set(target, id, starred) {
+    async set(target, id, starred, label) {
       if (queue?.isOffline() === true) {
-        await queue.record(target, id, starred);
+        await queue.record(target, id, starred, label);
         return ok('queued');
       }
       const apis = await source.get();

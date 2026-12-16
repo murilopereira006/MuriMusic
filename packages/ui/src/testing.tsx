@@ -44,6 +44,7 @@ import type {
   StarredView,
   WriteOutcome,
 } from './library/ports';
+import { EMPTY_SYNC_VIEW, type SyncPort, type SyncView } from './sync/ports';
 import type { PlayerPort } from './player/ports';
 import {
   ServicesProvider,
@@ -265,6 +266,37 @@ export class FakeFavorites implements FavoritesPort {
   }
 }
 
+export class FakeSync implements SyncPort {
+  readonly calls: string[] = [];
+  private listeners = new Set<() => void>();
+  constructor(private view: SyncView = EMPTY_SYNC_VIEW) {}
+  getView(): SyncView {
+    return this.view;
+  }
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  set(view: SyncView): void {
+    this.view = view;
+    this.listeners.forEach((l) => {
+      l();
+    });
+  }
+  syncNow(): Promise<void> {
+    this.calls.push('syncNow');
+    return Promise.resolve();
+  }
+  retry(id: string): Promise<void> {
+    this.calls.push(`retry:${id}`);
+    return Promise.resolve();
+  }
+  discard(id: string): Promise<void> {
+    this.calls.push(`discard:${id}`);
+    return Promise.resolve();
+  }
+}
+
 export class FakeDownloads implements DownloadsPort {
   readonly requests: { ref: CollectionRef; ids: string[] }[] = [];
   readonly removed: string[] = [];
@@ -444,6 +476,7 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
     downloads: new FakeDownloads(),
     playlists: new FakePlaylists(),
     favorites: new FakeFavorites(),
+    sync: new FakeSync(),
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

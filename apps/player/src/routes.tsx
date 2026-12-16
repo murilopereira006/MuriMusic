@@ -15,6 +15,8 @@ import {
   SearchPage,
   SessionGate,
   SettingsPage,
+  SyncPage,
+  SyncStatus,
 } from '@murimusic/ui';
 import type { RouteObject } from 'react-router';
 
@@ -22,7 +24,7 @@ export const appRoutes: RouteObject[] = [
   {
     element: (
       <SessionGate>
-        <AppShell player={<MiniPlayer />} />
+        <AppShell player={<MiniPlayer />} status={<SyncStatus />} />
       </SessionGate>
     ),
     children: [
@@ -35,6 +37,7 @@ export const appRoutes: RouteObject[] = [
       { path: '/player', element: <PlayerPage /> },
       { path: '/queue', element: <QueuePage /> },
       { path: '/downloads', element: <DownloadsPage /> },
+      { path: '/sync', element: <SyncPage /> },
       { path: '/library', element: <LibraryPage /> },
       { path: '/favorites', element: <FavoritesPage /> },
       { path: '/playlist/:id', element: <PlaylistPage /> },

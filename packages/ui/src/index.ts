@@ -43,3 +43,6 @@ export * from './library/track-actions';
 export * from './lyrics/lyrics-view';
 export * from './lyrics/active-line';
 export * from './downloads/downloads-page';
+export * from './sync/ports';
+export * from './sync/sync-status';
+export * from './sync/sync-page';

@@ -28,13 +28,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export interface AppShellProps {
   /** Mini player (mobile) or player bar (desktop); rendered only when there is something to play. */
   readonly player?: ReactNode;
+  /** Offline / sync status, shown above the page content. */
+  readonly status?: ReactNode;
 }
 
 /**
  * One navigation landmark that is a bottom tab bar on narrow screens and a sidebar from `md` up.
  * Safe-area insets keep it clear of notches and gesture bars.
  */
-export function AppShell({ player }: AppShellProps) {
+export function AppShell({ player, status }: AppShellProps) {
   const t = useT();
   return (
     <div className="grid h-dvh grid-rows-[1fr_auto_auto] bg-[var(--color-bg)] text-[var(--color-text)] md:grid-cols-[15rem_1fr] md:grid-rows-[1fr_auto]">
@@ -49,6 +51,7 @@ export function AppShell({ player }: AppShellProps) {
         tabIndex={-1}
         className="min-h-0 overflow-y-auto pt-[var(--safe-top)] pl-[var(--safe-left)] pr-[var(--safe-right)] md:col-start-2 md:row-start-1"
       >
+        {status}
         <Outlet />
       </main>
       {player === undefined ? null : <div className="md:col-span-2 md:row-start-2">{player}</div>}

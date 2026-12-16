@@ -17,9 +17,11 @@ import { createCatalogPort } from './catalog-adapter';
 import { MemorySecureStore } from '@murimusic/storage/testing';
 import { PlayerController } from '@murimusic/audio';
 import { MachineAudioEngine } from '@murimusic/audio/testing';
-import { err } from '@murimusic/core';
+import { err, scopeKey } from '@murimusic/core';
 import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
+import { AccountSync } from './account-sync';
+import { SyncService } from './sync-service';
 import { AccountDownloads } from './account-downloads';
 import { DownloadsService } from './downloads-service';
 import { createFavoritesPort, createPlaylistsPort } from './library-adapters';
@@ -140,12 +142,47 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       },
     });
   });
-  const syncDownloads = (): void => {
-    if (session.getState().status === 'active') void downloads.activate();
-    else downloads.deactivate();
+  const isOffline = (): boolean => {
+    const state = session.getState();
+    return state.status === 'active' && state.offline;
   };
-  session.subscribe(syncDownloads);
-  syncDownloads();
+  const sync = new AccountSync(async () => {
+    const state = session.getState();
+    if (state.status !== 'active') return err({ kind: 'auth', code: 40 });
+    const api = await apis.get();
+    if (!api.ok) return api;
+    return SyncService.create({
+      store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'sync'),
+      scope: state.profile.scope,
+      apis: api.value,
+      isOffline,
+    });
+  }, isOffline);
+  let wasOffline = isOffline();
+  let activeAccount: string | null = null;
+  const syncAccountServices = (): void => {
+    const state = session.getState();
+    const offlineNow = isOffline();
+    if (state.status !== 'active') {
+      activeAccount = null;
+      downloads.deactivate();
+      sync.deactivate();
+    } else {
+      const account = scopeKey(state.profile.scope);
+      if (account !== activeAccount) {
+        // New account (or first start): build its services once, not on every state change.
+        activeAccount = account;
+        void downloads.activate();
+        void sync.activate().then(() => (offlineNow ? undefined : sync.syncNow()));
+      } else if (wasOffline && !offlineNow) {
+        // Reconnect: replay what was queued offline, in order.
+        void sync.syncNow();
+      }
+    }
+    wasOffline = offlineNow;
+  };
+  session.subscribe(syncAccountServices);
+  syncAccountServices();
 
   return {
     services: {
@@ -161,8 +198,9 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       offline: downloads,
       player: createPlayerPort(controller),
       downloads,
-      playlists: createPlaylistsPort(apis),
-      favorites: createFavoritesPort(apis),
+      playlists: createPlaylistsPort(apis, sync),
+      favorites: createFavoritesPort(apis, sync),
+      sync,
     },
     i18n,
     session,

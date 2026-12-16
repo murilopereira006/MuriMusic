@@ -92,7 +92,11 @@ describe('createPlaylistsPort', () => {
     const view = await port.get('p1');
     expect(view.ok && view.value.conflict).toBe(true);
     expect(await port.removeAt('p1', 0)).toEqual(ok({ status: 'queued' }));
-    expect(queueEdit).toHaveBeenCalledWith('p1', { removeIndex: 0 }, ['a']);
+    expect(queueEdit).toHaveBeenCalledWith(
+      'p1',
+      { removeIndex: 0 },
+      { name: 'Treino', trackIds: ['a'] },
+    );
     expect(await port.create('N', [])).toEqual(ok({ status: 'queued' }));
     expect(await port.resolveConflict('p1', 'keep_both')).toEqual(ok({ status: 'applied' }));
     expect(resolve).toHaveBeenCalledWith('p1', 'keep_both');
@@ -110,8 +114,8 @@ describe('createFavoritesPort', () => {
     const star = vi.fn().mockResolvedValue(ok(undefined));
     const unstar = vi.fn().mockResolvedValue(ok(undefined));
     const port = createFavoritesPort(source({ starred: { star, unstar } }));
-    await port.set('album', 'al1', true);
-    await port.set('artist', 'ar1', false);
+    await port.set('album', 'al1', true, 'Disco');
+    await port.set('artist', 'ar1', false, 'Ana');
     expect(star).toHaveBeenCalledWith({ albumIds: ['al1'] });
     expect(unstar).toHaveBeenCalledWith({ artistIds: ['ar1'] });
   });
@@ -123,14 +127,16 @@ describe('createFavoritesPort', () => {
       isOffline: () => true,
       record,
     });
-    expect(await port.set('track', 't1', true)).toEqual(ok('queued'));
-    expect(record).toHaveBeenCalledWith('track', 't1', true);
+    expect(await port.set('track', 't1', true, 'Alfa')).toEqual(ok('queued'));
+    expect(record).toHaveBeenCalledWith('track', 't1', true, 'Alfa');
     expect(star).not.toHaveBeenCalled();
   });
 
   it('propagates server errors', async () => {
     const star = vi.fn().mockResolvedValue(err({ kind: 'server', status: 500 }));
     const port = createFavoritesPort(source({ starred: { star } }));
-    expect(await port.set('track', 't1', true)).toEqual(err({ kind: 'server', status: 500 }));
+    expect(await port.set('track', 't1', true, 'Alfa')).toEqual(
+      err({ kind: 'server', status: 500 }),
+    );
   });
 });
