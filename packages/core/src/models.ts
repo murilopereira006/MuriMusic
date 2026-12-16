@@ -104,3 +104,15 @@ export interface Page<T> {
   readonly items: readonly T[];
   readonly nextOffset: number | null;
 }
+
+export interface LyricLine {
+  /** Start of the line in milliseconds; absent for unsynchronized lyrics. */
+  readonly startMs?: number;
+  readonly text: string;
+}
+
+export interface Lyrics {
+  readonly synced: boolean;
+  readonly lang: string;
+  readonly lines: readonly LyricLine[];
+}

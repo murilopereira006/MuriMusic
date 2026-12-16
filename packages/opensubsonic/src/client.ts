@@ -74,6 +74,20 @@ export class SubsonicClient {
     return last;
   }
 
+  /**
+   * Builds an ephemeral authenticated URL for binary endpoints (cover art, stream, download).
+   * It must live in memory only: never persist it, log it or copy it to the clipboard.
+   */
+  buildUrl(endpoint: string, params: ParamList): string {
+    const query = buildParams([
+      ['v', PROTOCOL_VERSION],
+      ['c', CLIENT_NAME],
+      ...authParams(this.options.auth, this.randomBytes),
+      ...params,
+    ]);
+    return `${endpointUrl(this.options.baseUrl, endpoint)}?${query.toString()}`;
+  }
+
   private delayFor(error: AppError, attempt: number): number {
     if (error.kind === 'rate_limited' && error.retryAfterMs !== undefined)
       return error.retryAfterMs;

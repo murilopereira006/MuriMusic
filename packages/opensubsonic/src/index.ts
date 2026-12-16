@@ -14,3 +14,6 @@ export * from './mappers';
 export * from './parse';
 export * from './search';
 export * from './home';
+export * from './artwork';
+export * from './lyrics';
+export * from './stream-utils';
