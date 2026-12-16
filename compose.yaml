@@ -60,6 +60,20 @@ services:
         '-Pkotlin.project.persistent.dir=/tmp/kotlin',
       ]
 
+  # XCTest of the iOS queue core (Foundation only) on Linux. This does NOT compile the iOS app: AVFoundation,
+  # UIKit and Capacitor need macOS and Xcode.
+  swift-core:
+    profiles: [ios]
+    image: swift:6.1-jammy
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+    cap_drop: [ALL]
+    working_dir: /work
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./apps/player/ios/MuriAudioCore:/work:ro
+    command: ['swift', 'test', '--scratch-path', '/tmp/swift-build', '--disable-sandbox']
+
   android-builder:
     <<: *common
     profiles: [android]

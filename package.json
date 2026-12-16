@@ -47,7 +47,8 @@
     "docker:check": "sh docker/scripts/dev.sh check",
     "docker:clean": "sh docker/scripts/dev.sh clean",
     "docker:rust-audit": "sh docker/scripts/dev.sh rust-audit",
-    "docker:kotlin-queue": "sh docker/scripts/dev.sh kotlin-queue"
+    "docker:kotlin-queue": "sh docker/scripts/dev.sh kotlin-queue",
+    "docker:swift-core": "sh docker/scripts/dev.sh swift-core"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
