@@ -15,8 +15,8 @@ import { AtomicJsonStore, CredentialVault, type SecureStore } from '@murimusic/s
 import { ApiProvider } from './api-provider';
 import { createCatalogPort } from './catalog-adapter';
 import { MemorySecureStore } from '@murimusic/storage/testing';
-import { PlayerController } from '@murimusic/audio';
-import { MachineAudioEngine } from '@murimusic/audio/testing';
+import { NativeAudioEngine, PlayerController, type NativeBridge } from '@murimusic/audio';
+import { createAudioEngine } from './engine-factory';
 import { err, scopeKey } from '@murimusic/core';
 import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
@@ -47,6 +47,8 @@ export interface RuntimeEnvironment {
     readonly style: { colorScheme: string };
   };
   readonly tauriInvoke?: TauriInvoke;
+  /** Native audio bridge (Tauri commands + state events). Without it the harness engine is used. */
+  readonly tauriAudio?: NativeBridge;
   /** Replaceable HTTP transport (tests, native HTTP); defaults to fetch. */
   readonly transport?: HttpTransport;
   /** Replaceable binary transport for media downloads; defaults to fetch. */
@@ -111,9 +113,25 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
   await session.restore();
   const apis = new ApiProvider({ session, vault, transport });
 
-  // The browser harness plays through the simulated engine; native engines replace it per platform.
+  // The simulated engine is for the browser harness only; Tauri plays through the native engine.
+  const engine = createAudioEngine({
+    platform: env.platform,
+    ...(env.tauriAudio === undefined ? {} : { bridge: env.tauriAudio }),
+    resolver: {
+      streamUrl: (trackId) => {
+        const api = apis.peek();
+        if (api === null) throw new Error('auth');
+        return api.client.buildUrl('stream', [['id', trackId]]);
+      },
+      online: () => {
+        const state = session.getState();
+        return state.status === 'active' && !state.offline;
+      },
+    },
+  });
+  if (engine instanceof NativeAudioEngine) await engine.start();
   const controller = new PlayerController({
-    engine: new MachineAudioEngine(),
+    engine,
     store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'player'),
   });
   await controller.start();
