@@ -16,7 +16,7 @@ import {
 } from '@murimusic/storage';
 import { z } from 'zod';
 import type { MediaFilesPort } from './media-files';
-import type { TransferPort } from './transfer';
+import type { TransferOutcome, TransferPort } from './transfer';
 
 export type JobState = 'queued' | 'running' | 'paused' | 'failed';
 
@@ -49,7 +49,11 @@ export interface SchedulerDeps {
   /** Builds a fresh ephemeral URL for every attempt. */
   readonly planUrl: (job: DownloadJob) => Result<string, AppError>;
   /** Validates the `.part` file and promotes it. Owns the manifest update. */
-  readonly finalize: (job: DownloadJob, partPath: string) => Promise<Result<void, AppError>>;
+  readonly finalize: (
+    job: DownloadJob,
+    partPath: string,
+    outcome: TransferOutcome,
+  ) => Promise<Result<void, AppError>>;
   readonly sleep: (ms: number) => Promise<void>;
   readonly random: () => number;
   readonly newId?: () => string;
@@ -282,7 +286,7 @@ export class DownloadScheduler {
 
       if (interruptionOf(active) !== null) return this.settleInterruption(job, active);
       if (result.ok) {
-        const finalized = await this.deps.finalize(job, part);
+        const finalized = await this.deps.finalize(job, part, result.value);
         if (!finalized.ok) return this.fail(id, finalized.error);
         this.jobsById.delete(id);
         this.changed();
