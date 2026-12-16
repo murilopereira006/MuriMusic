@@ -11,6 +11,7 @@ export const CLIENT_NAME = 'MuriMusic';
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_RETRIES = 2;
 const BACKOFF_BASE_MS = 500;
+const DEFAULT_MAX_URL_LENGTH = 4000;
 
 export interface ClientOptions {
   readonly baseUrl: BaseUrl;
@@ -24,6 +25,10 @@ export interface ClientOptions {
   readonly sleep?: (ms: number) => Promise<void>;
   /** Uniform [0,1) source for backoff jitter. */
   readonly random?: () => number;
+  /** The server announced the `formPost` extension (POST with form body is allowed). */
+  readonly formPost?: boolean;
+  /** URLs longer than this switch to POST (or fail) instead of being truncated. */
+  readonly maxUrlLength?: number;
 }
 
 export interface CallOptions {
@@ -88,6 +93,10 @@ export class SubsonicClient {
     return `${endpointUrl(this.options.baseUrl, endpoint)}?${query.toString()}`;
   }
 
+  private urlWith(endpoint: string, list: ParamList): string {
+    return `${endpointUrl(this.options.baseUrl, endpoint)}?${buildParams(list).toString()}`;
+  }
+
   private delayFor(error: AppError, attempt: number): number {
     if (error.kind === 'rate_limited' && error.retryAfterMs !== undefined)
       return error.retryAfterMs;
@@ -102,22 +111,29 @@ export class SubsonicClient {
     anonymous: boolean,
   ): Promise<Result<ResponseBody, AppError>> {
     // Common parameters (and a fresh salt) are rebuilt for each attempt; specific ones travel in the body for POST.
-    const common = buildParams([
+    const common: ParamList = [
       ['v', PROTOCOL_VERSION],
       ['c', CLIENT_NAME],
       ['f', 'json'],
       ...(anonymous ? [] : authParams(this.options.auth, this.randomBytes)),
-      ...(method === 'GET' ? params : []),
-    ]);
-    const url = `${endpointUrl(this.options.baseUrl, endpoint)}?${common.toString()}`;
+    ];
+    let effectiveMethod = method;
+    let url = this.urlWith(endpoint, [...common, ...(method === 'GET' ? params : [])]);
+    if (method === 'GET' && url.length > (this.options.maxUrlLength ?? DEFAULT_MAX_URL_LENGTH)) {
+      // Never truncate long id lists: use a form post when announced, otherwise refuse the operation.
+      if (this.options.formPost !== true)
+        return err({ kind: 'unsupported', feature: 'long_request' });
+      effectiveMethod = 'POST';
+      url = this.urlWith(endpoint, common);
+    }
     const headers =
       this.options.userAgent === undefined ? undefined : { 'User-Agent': this.options.userAgent };
     const response = await this.options.transport.send({
-      method,
+      method: effectiveMethod,
       url,
       timeoutMs: this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       ...(headers === undefined ? {} : { headers }),
-      ...(method === 'POST' ? { body: buildParams(params).toString() } : {}),
+      ...(effectiveMethod === 'POST' ? { body: buildParams(params).toString() } : {}),
       ...(signal === undefined ? {} : { signal }),
     });
     if (!response.ok) return response;

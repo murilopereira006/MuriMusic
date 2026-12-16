@@ -17,3 +17,4 @@ export * from './home';
 export * from './artwork';
 export * from './lyrics';
 export * from './stream-utils';
+export * from './starred';
