@@ -40,3 +40,16 @@ export function ipaLayout(version: string): IpaLayout {
     ipaName: `MuriMusic-${version}-unsigned.ipa`,
   };
 }
+
+export type DesktopPlatform = 'windows' | 'linux';
+
+export function desktopPlatform(nodePlatform: string): DesktopPlatform | null {
+  if (nodePlatform === 'win32') return 'windows';
+  if (nodePlatform === 'linux') return 'linux';
+  return null;
+}
+
+/** Bundle formats Tauri produces per OS (see tauri.conf.json `bundle.targets`). */
+export function desktopBundles(platform: DesktopPlatform): readonly string[] {
+  return platform === 'windows' ? ['nsis', 'msi'] : ['appimage', 'deb'];
+}

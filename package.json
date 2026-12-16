@@ -22,7 +22,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run build",
-    "build:desktop": "bun run --cwd apps/player tauri build",
+    "build:desktop": "bun scripts/build-desktop.ts",
     "test:e2e": "playwright test",
     "audit:licenses": "bun scripts/audit-licenses.ts",
     "audit:security": "bun scripts/audit-security.ts",

@@ -31,7 +31,7 @@ describe('build plan helpers', () => {
   });
 });
 
-describe('ios plan', () => {
+describe('ios and desktop plans', () => {
   it('names the sideload package as unsigned and keeps the Payload layout', async () => {
     const { ipaLayout } = await import('./build-plan');
     expect(ipaLayout('0.1.0')).toEqual({
@@ -39,5 +39,14 @@ describe('ios plan', () => {
       appBundle: 'Payload/App.app',
       ipaName: 'MuriMusic-0.1.0-unsigned.ipa',
     });
+  });
+
+  it('maps node platforms to desktop targets', async () => {
+    const { desktopPlatform, desktopBundles } = await import('./build-plan');
+    expect(desktopPlatform('win32')).toBe('windows');
+    expect(desktopPlatform('linux')).toBe('linux');
+    expect(desktopPlatform('darwin')).toBeNull();
+    expect(desktopBundles('windows')).toEqual(['nsis', 'msi']);
+    expect(desktopBundles('linux')).toEqual(['appimage', 'deb']);
   });
 });
