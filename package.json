@@ -28,7 +28,8 @@
     "audit:security": "bun scripts/audit-security.ts",
     "preflight": "bun scripts/preflight.ts",
     "build:android": "bun scripts/build-android.ts",
-    "build:ios": "bun scripts/build-ios.ts"
+    "build:ios": "bun scripts/build-ios.ts",
+    "artifacts:manifest": "bun scripts/artifacts-manifest.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
