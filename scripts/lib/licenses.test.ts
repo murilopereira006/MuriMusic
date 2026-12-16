@@ -13,12 +13,16 @@ describe('evaluateLicense', () => {
     expect(evaluateLicense(expr).status).toBe('allowed');
   });
 
-  it.each(['GPL-3.0', 'AGPL-3.0-only', 'LGPL-2.1', 'MIT AND GPL-3.0', 'SSPL-1.0'])(
-    'rejects %s',
-    (expr) => {
-      expect(evaluateLicense(expr).status).toBe('rejected');
-    },
-  );
+  it.each([
+    'GPL-3.0',
+    'AGPL-3.0-only',
+    'LGPL-2.1',
+    'MIT AND GPL-3.0',
+    'SSPL-1.0',
+    'GPL-3.0 WITH Classpath-exception-2.0',
+  ])('rejects %s', (expr) => {
+    expect(evaluateLicense(expr).status).toBe('rejected');
+  });
 
   it('rejects missing and unknown licenses', () => {
     expect(evaluateLicense(undefined).status).toBe('rejected');

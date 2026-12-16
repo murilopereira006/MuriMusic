@@ -12,6 +12,7 @@ export const ALLOWED_LICENSES: ReadonlySet<string> = new Set([
   'CC-BY-4.0',
   'Python-2.0',
   'Unlicense',
+  'Unicode-3.0',
   'Zlib',
 ]);
 
@@ -29,7 +30,11 @@ export function evaluateLicense(expression: string | undefined): LicenseVerdict 
   if (expression === undefined || expression.trim() === '') {
     return { status: 'rejected', reason: 'missing license field' };
   }
-  const normalized = expression.replace(/[()]/g, ' ').trim();
+  // `X WITH LLVM-exception` only widens X, so the base license decides.
+  const normalized = expression
+    .replace(/\s+WITH\s+[\w.-]+/gi, '')
+    .replace(/[()]/g, ' ')
+    .trim();
   const orGroups = normalized.split(/\s+OR\s+/i).map((group) => group.trim());
   for (const group of orGroups) {
     const ids = group.split(/\s+AND\s+/i).map((id) => id.trim());
@@ -68,6 +73,14 @@ export const BUILD_TOOL_EXCEPTIONS: Readonly<Record<string, string>> = {
   'lightningcss-darwin-x64': 'platform binary of lightningcss (see above)',
   'lightningcss-win32-x64-msvc': 'platform binary of lightningcss (see above)',
   'lightningcss-linux-arm64-gnu': 'platform binary of lightningcss (see above)',
+  // Rust crates pulled in by Tauri 2 itself (cannot be removed without dropping the shell). All MPL-2.0,
+  // used unmodified; MPL-2.0 only requires keeping notices and offering the source of those files.
+  'option-ext':
+    'MPL-2.0 transitive of Tauri (dirs-sys); unmodified; may be linked into the desktop binary',
+  cssparser: 'MPL-2.0 transitive of tauri-utils (HTML/CSP processing at build time); unmodified',
+  'cssparser-macros': 'MPL-2.0 transitive of tauri-utils; unmodified',
+  'dtoa-short': 'MPL-2.0 transitive of tauri-utils; unmodified',
+  selectors: 'MPL-2.0 transitive of tauri-utils; unmodified',
 };
 
 export function exceptionFor(name: string, license: string | undefined): string | undefined {

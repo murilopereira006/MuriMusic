@@ -45,7 +45,8 @@
     "docker:android": "sh docker/scripts/dev.sh android",
     "docker:artifacts": "sh docker/scripts/dev.sh artifacts",
     "docker:check": "sh docker/scripts/dev.sh check",
-    "docker:clean": "sh docker/scripts/dev.sh clean"
+    "docker:clean": "sh docker/scripts/dev.sh clean",
+    "docker:rust-audit": "sh docker/scripts/dev.sh rust-audit"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

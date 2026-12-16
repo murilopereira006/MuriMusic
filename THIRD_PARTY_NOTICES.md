@@ -69,6 +69,11 @@ Navidrome behavior was implemented from the public API contract.
 - `lightningcss` (MPL-2.0, pulled in by Tailwind CSS) is a **build-time tool**, used unmodified and not
   shipped inside the application. It is the only listed exception and is justified in
   `scripts/lib/licenses.ts`.
-- Rust crates for the Tauri shell are not listed: the Rust toolchain was unavailable when this file was
-  generated, so there is no `Cargo.lock`. Run `cargo about` or `cargo deny` once it exists.
+- Rust crates (441 in `apps/player/src-tauri/Cargo.lock`) are checked by `bun run docker:rust-audit` against the same
+  allow list (plus `Unicode-3.0`). Direct audio dependencies: `rodio` (MIT/Apache-2.0) with minimp3, claxon, lewton and hound
+  decoders; `ureq` and `native-tls` for HTTP. Symphonia (MPL-2.0) is deliberately **not** used.
+- MPL-2.0 Rust crates that come with Tauri 2 and cannot be removed: `option-ext`, `cssparser`, `cssparser-macros`,
+  `dtoa-short`, `selectors`. They are used unmodified; MPL-2.0 requires keeping their notices and making the source of
+  those files available (crates.io). This is a decision for the project owner if strictly permissive licenses are required.
+- `cargo audit` (advisories for crates) has not been run: the tool is not in the image yet.
 - Regenerate versions with the installed lockfile (`bun.lock`) before each release.
