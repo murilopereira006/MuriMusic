@@ -59,3 +59,26 @@ jobs:
           name: android-debug
           path: dist-artifacts/
           retention-days: 7
+
+  # macOS is the only place Swift, AVFoundation and Capacitor's iOS project can be compiled. The IPA is
+  # UNSIGNED: each user re-signs it with their own Apple ID through AltStore Classic. Never run automatically.
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # v2.0.1
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: XCTest of the audio core
+        run: swift test --package-path apps/player/ios/MuriAudioCore
+      - run: bun run build:ios
+      - run: bun run artifacts:manifest
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-unsigned
+          path: dist-artifacts/
+          retention-days: 7
