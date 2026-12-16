@@ -1,6 +1,6 @@
-import type { Album, Artist, Track } from '@murimusic/core';
+import type { Album, Artist, Playlist, Track } from '@murimusic/core';
 import { secondsToMs } from '@murimusic/core';
-import type { AlbumDto, ArtistDto, SongDto } from './dto';
+import type { AlbumDto, ArtistDto, PlaylistDto, SongDto } from './dto';
 
 /** Drops keys whose value is undefined (required by exactOptionalPropertyTypes). */
 export function compact<T extends Record<string, unknown>>(
@@ -57,5 +57,20 @@ export function artistToArtist(artist: ArtistDto): Artist {
     id: artist.id,
     name: artist.name,
     ...compact({ coverArt: artist.coverArt, albumCount: artist.albumCount }),
+  };
+}
+
+export function playlistToPlaylist(playlist: PlaylistDto): Playlist {
+  return {
+    id: playlist.id,
+    name: playlist.name,
+    ...compact({
+      owner: playlist.owner,
+      public: playlist.public,
+      readonly: playlist.readonly,
+      songCount: playlist.songCount,
+      changed: playlist.changed,
+      coverArt: playlist.coverArt,
+    }),
   };
 }

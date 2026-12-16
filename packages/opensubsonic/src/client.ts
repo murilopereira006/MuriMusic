@@ -53,6 +53,11 @@ export class SubsonicClient {
     this.random = options.random ?? Math.random;
   }
 
+  /** Whether POST form bodies may be used (extension `formPost`). */
+  get supportsFormPost(): boolean {
+    return this.options.formPost === true;
+  }
+
   get authKind(): AuthMethod['kind'] {
     return this.options.auth.kind;
   }

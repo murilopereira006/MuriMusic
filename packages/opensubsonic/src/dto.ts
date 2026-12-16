@@ -59,3 +59,20 @@ export const artistsSchema = z.object({
       .default([]),
   }),
 });
+
+export const playlistSchema = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  owner: z.string().optional(),
+  public: z.boolean().optional(),
+  readonly: z.boolean().optional(),
+  songCount: z.number().optional(),
+  changed: z.string().optional(),
+  coverArt: z.string().optional(),
+  validUntil: z.string().optional(),
+});
+export type PlaylistDto = z.infer<typeof playlistSchema>;
+
+export const playlistWithEntriesSchema = playlistSchema.extend({
+  entry: z.array(songSchema).default([]),
+});

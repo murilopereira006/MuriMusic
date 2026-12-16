@@ -116,3 +116,19 @@ export interface Lyrics {
   readonly lang: string;
   readonly lines: readonly LyricLine[];
 }
+
+export interface PlaylistDetail {
+  readonly playlist: Playlist;
+  /** Entries in server order. The same track may appear several times (duplicates are legitimate). */
+  readonly tracks: readonly Track[];
+  readonly validUntil?: string;
+}
+
+/**
+ * A playlist is editable only when it is not read-only and its owner is known and is the current
+ * account. Ownership is never inferred from the playlist name.
+ */
+export function canEditPlaylist(playlist: Playlist, accountUsername: string): boolean {
+  if (playlist.readonly === true) return false;
+  return playlist.owner !== undefined && playlist.owner === accountUsername;
+}

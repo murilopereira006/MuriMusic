@@ -18,3 +18,4 @@ export * from './artwork';
 export * from './lyrics';
 export * from './stream-utils';
 export * from './starred';
+export * from './playlists';
