@@ -1,4 +1,5 @@
 import type { FileSystemPort } from './fs';
+import type { SecureStore } from './vault';
 
 /** In-memory file system with crash injection, used to prove the crash safety of the stores. */
 export class MemoryFileSystem implements FileSystemPort {
@@ -68,5 +69,28 @@ export class MemoryFileSystem implements FileSystemPort {
       this.mutations += 1;
     }
     apply();
+  }
+}
+
+/** In-memory secure store for tests only. Production code must use a platform keystore. */
+export class MemorySecureStore implements SecureStore {
+  private readonly values = new Map<string, string>();
+
+  get(key: string): Promise<string | null> {
+    return Promise.resolve(this.values.get(key) ?? null);
+  }
+
+  set(key: string, value: string): Promise<void> {
+    this.values.set(key, value);
+    return Promise.resolve();
+  }
+
+  remove(key: string): Promise<void> {
+    this.values.delete(key);
+    return Promise.resolve();
+  }
+
+  keys(): string[] {
+    return [...this.values.keys()];
   }
 }

@@ -71,6 +71,12 @@
     "packages/platform": {
       "name": "@murimusic/platform",
       "version": "0.1.0",
+      "dependencies": {
+        "@capacitor/core": "8.7.1",
+        "@murimusic/core": "workspace:*",
+        "@murimusic/storage": "workspace:*",
+        "@tauri-apps/api": "2.13.0",
+      },
     },
     "packages/storage": {
       "name": "@murimusic/storage",

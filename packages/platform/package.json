@@ -5,5 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@murimusic/core": "workspace:*",
+    "@murimusic/storage": "workspace:*",
+    "@tauri-apps/api": "2.13.0"
   }
 }
