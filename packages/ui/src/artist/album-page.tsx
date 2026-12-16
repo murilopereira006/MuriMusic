@@ -7,6 +7,7 @@ import type { Track } from '@murimusic/core';
 import { Button } from '../components/button';
 import { Cover } from '../components/cover';
 import { ErrorState } from '../components/error-state';
+import { ShareDialog } from '../share/share-dialog';
 import { Skeleton } from '../components/skeleton';
 import { TrackRow } from '../components/track-row';
 import { VirtualList } from '../components/virtual-list';
@@ -122,6 +123,7 @@ export function AlbumPage() {
             {t('album.removeDownload')}
           </Button>
         )}
+        <ShareDialog ids={[album.id]} title={album.name} />
       </div>
       {progress === undefined ? null : (
         <p role="status" className="text-sm text-[var(--color-text-muted)]">

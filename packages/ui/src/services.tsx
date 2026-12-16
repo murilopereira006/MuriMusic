@@ -3,6 +3,7 @@ import type { Language } from '@murimusic/i18n';
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import type { CatalogPort, OfflineCatalogPort } from './catalog/ports';
 import type { DownloadsPort, DownloadsView } from './downloads/ports';
+import type { SharePort, SystemSharePort } from './share/ports';
 import type { SyncPort, SyncView } from './sync/ports';
 import type { FavoritesPort, PlaylistsPort } from './library/ports';
 import type { PlayerPort } from './player/ports';
@@ -60,6 +61,8 @@ export interface AppServices {
   readonly playlists: PlaylistsPort;
   readonly favorites: FavoritesPort;
   readonly sync: SyncPort;
+  readonly share: SharePort;
+  readonly system: SystemSharePort;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);

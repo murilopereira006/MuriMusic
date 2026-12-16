@@ -46,3 +46,5 @@ export * from './downloads/downloads-page';
 export * from './sync/ports';
 export * from './sync/sync-status';
 export * from './sync/sync-page';
+export * from './share/ports';
+export * from './share/share-dialog';

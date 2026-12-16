@@ -24,7 +24,12 @@ import { AccountSync } from './account-sync';
 import { SyncService } from './sync-service';
 import { AccountDownloads } from './account-downloads';
 import { DownloadsService } from './downloads-service';
-import { createFavoritesPort, createPlaylistsPort } from './library-adapters';
+import {
+  createFavoritesPort,
+  createPlaylistsPort,
+  createSharePort,
+  createSystemShare,
+} from './library-adapters';
 import { createPreferences } from './preferences';
 import { createPlayerPort } from './player-adapter';
 import { createSessionPort } from './session-adapter';
@@ -201,6 +206,8 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       playlists: createPlaylistsPort(apis, sync),
       favorites: createFavoritesPort(apis, sync),
       sync,
+      share: createSharePort(apis),
+      system: createSystemShare(),
     },
     i18n,
     session,

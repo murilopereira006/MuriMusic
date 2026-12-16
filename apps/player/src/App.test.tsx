@@ -6,7 +6,9 @@ import {
   FakePlaylists,
   FakePlayer,
   FakePreferences,
+  FakeShare,
   FakeSync,
+  FakeSystemShare,
   FakeSession,
   activeView,
 } from '@murimusic/ui/testing';
@@ -34,6 +36,8 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
         playlists: new FakePlaylists(),
         favorites: new FakeFavorites(),
         sync: new FakeSync(),
+        share: new FakeShare(),
+        system: new FakeSystemShare(),
       }}
     />,
   );

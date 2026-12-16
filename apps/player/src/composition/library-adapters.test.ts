@@ -5,6 +5,8 @@ import type { ApiSource } from './catalog-adapter';
 import {
   createFavoritesPort,
   createPlaylistsPort,
+  createSharePort,
+  createSystemShare,
   type PlaylistOfflineQueue,
 } from './library-adapters';
 
@@ -138,5 +140,44 @@ describe('createFavoritesPort', () => {
     expect(await port.set('track', 't1', true, 'Alfa')).toEqual(
       err({ kind: 'server', status: 500 }),
     );
+  });
+});
+
+describe('createSharePort', () => {
+  it('creates a share with description and expiry and returns only link and expiry', async () => {
+    const createShare = vi
+      .fn()
+      .mockResolvedValue(ok({ id: 's', url: 'https://x.test/share/1', expiresAtMs: 5 }));
+    const port = createSharePort(source({ shares: { createShare } }));
+    const result = await port.create({ ids: ['a'], description: 'Disco', expiresAtMs: 5 });
+    expect(createShare).toHaveBeenCalledWith({ ids: ['a'], description: 'Disco', expiresAtMs: 5 });
+    expect(result).toEqual(ok({ url: 'https://x.test/share/1', expiresAtMs: 5 }));
+  });
+
+  it('propagates a permission error', async () => {
+    const createShare = vi.fn().mockResolvedValue(err({ kind: 'permission' }));
+    const port = createSharePort(source({ shares: { createShare } }));
+    expect(await port.create({ ids: ['a'], expiresAtMs: 5 })).toEqual(err({ kind: 'permission' }));
+  });
+});
+
+describe('createSystemShare', () => {
+  it('copies through the clipboard and reports refusal', async () => {
+    const writeText = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('denied'));
+    const system = createSystemShare({ clipboard: { writeText } as unknown as Clipboard });
+    expect(await system.copy('x')).toBe(true);
+    expect(await system.copy('y')).toBe(false);
+    expect(system.canShare).toBe(false);
+  });
+
+  it('uses the native sheet when present and ignores a dismissed sheet', async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException('cancelled', 'AbortError'));
+    const system = createSystemShare({ clipboard: {} as Clipboard, share });
+    expect(system.canShare).toBe(true);
+    await expect(system.share('https://x.test', 'T')).resolves.toBeUndefined();
+    expect(share).toHaveBeenCalledWith({ url: 'https://x.test', title: 'T' });
   });
 });

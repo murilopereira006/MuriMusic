@@ -44,6 +44,7 @@ import type {
   StarredView,
   WriteOutcome,
 } from './library/ports';
+import type { CreatedShare, SharePort, SystemSharePort } from './share/ports';
 import { EMPTY_SYNC_VIEW, type SyncPort, type SyncView } from './sync/ports';
 import type { PlayerPort } from './player/ports';
 import {
@@ -266,6 +267,30 @@ export class FakeFavorites implements FavoritesPort {
   }
 }
 
+export class FakeShare implements SharePort {
+  result: Result<CreatedShare, AppError> = ok({ url: 'https://music.example.test/share/abc' });
+  readonly requests: { ids: readonly string[]; description?: string; expiresAtMs: number }[] = [];
+  create(request: { ids: readonly string[]; description?: string; expiresAtMs: number }) {
+    this.requests.push(request);
+    return Promise.resolve(this.result);
+  }
+}
+
+export class FakeSystemShare implements SystemSharePort {
+  canShare = false;
+  copyOk = true;
+  readonly copied: string[] = [];
+  readonly shared: { url: string; title: string }[] = [];
+  share(url: string, title: string): Promise<void> {
+    this.shared.push({ url, title });
+    return Promise.resolve();
+  }
+  copy(text: string): Promise<boolean> {
+    if (this.copyOk) this.copied.push(text);
+    return Promise.resolve(this.copyOk);
+  }
+}
+
 export class FakeSync implements SyncPort {
   readonly calls: string[] = [];
   private listeners = new Set<() => void>();
@@ -477,6 +502,8 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
     playlists: new FakePlaylists(),
     favorites: new FakeFavorites(),
     sync: new FakeSync(),
+    share: new FakeShare(),
+    system: new FakeSystemShare(),
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -4,6 +4,8 @@ import type {
   FavoritesPort,
   PlaylistsPort,
   PlaylistView,
+  SharePort,
+  SystemSharePort,
   WriteOutcome,
 } from '@murimusic/ui';
 import type { ApiSet } from './api-provider';
@@ -177,6 +179,47 @@ export function createFavoritesPort(
         ? await apis.value.starred.star(targets)
         : await apis.value.starred.unstar(targets);
       return done.ok ? ok('applied') : done;
+    },
+  };
+}
+
+export function createSharePort(source: ApiSource): SharePort {
+  return {
+    async create(request) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      const created = await apis.value.shares.createShare({
+        ids: request.ids,
+        ...(request.description === undefined ? {} : { description: request.description }),
+        expiresAtMs: request.expiresAtMs,
+      });
+      return created.ok
+        ? ok({ url: created.value.url, expiresAtMs: created.value.expiresAtMs })
+        : created;
+    },
+  };
+}
+
+/** Clipboard and share sheet through standard web APIs (WebView and desktop webview alike). */
+export function createSystemShare(
+  nav: Pick<Navigator, 'clipboard'> & Partial<Pick<Navigator, 'share'>> = globalThis.navigator,
+): SystemSharePort {
+  return {
+    canShare: typeof nav.share === 'function',
+    async share(url, title) {
+      try {
+        await nav.share?.({ url, title });
+      } catch {
+        // The user closing the sheet is not an error.
+      }
+    },
+    async copy(text) {
+      try {
+        await nav.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
     },
   };
 }

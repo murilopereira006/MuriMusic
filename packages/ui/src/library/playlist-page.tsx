@@ -7,6 +7,7 @@ import { Button } from '../components/button';
 import { ConfirmDialog } from '../components/confirm-dialog';
 import { ErrorState } from '../components/error-state';
 import { IconButton } from '../components/icon-button';
+import { ShareDialog } from '../share/share-dialog';
 import { Skeleton } from '../components/skeleton';
 import { TextField } from '../components/text-field';
 import { TrackRow } from '../components/track-row';
@@ -159,6 +160,7 @@ export function PlaylistPage() {
           <Play aria-hidden="true" className="size-4" />
           {t('album.play')}
         </Button>
+        <ShareDialog ids={[id]} title={playlist.name} />
         {editable ? (
           <>
             <Button
