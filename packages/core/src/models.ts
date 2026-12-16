@@ -92,3 +92,15 @@ export interface PlaybackState {
   readonly repeat: Repeat;
   readonly revision: number;
 }
+
+export interface Genre {
+  readonly name: string;
+  readonly songCount?: number;
+  readonly albumCount?: number;
+}
+
+/** A page of results. `nextOffset` is null when the end was reached (short or empty page). */
+export interface Page<T> {
+  readonly items: readonly T[];
+  readonly nextOffset: number | null;
+}
