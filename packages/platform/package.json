@@ -10,6 +10,8 @@
     "@capacitor/core": "8.7.1",
     "@murimusic/core": "workspace:*",
     "@murimusic/storage": "workspace:*",
-    "@tauri-apps/api": "2.13.0"
+    "@tauri-apps/api": "2.13.0",
+    "@murimusic/opensubsonic": "workspace:*",
+    "zod": "4.6.7"
   }
 }

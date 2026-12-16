@@ -79,8 +79,10 @@
       "dependencies": {
         "@capacitor/core": "8.7.1",
         "@murimusic/core": "workspace:*",
+        "@murimusic/opensubsonic": "workspace:*",
         "@murimusic/storage": "workspace:*",
         "@tauri-apps/api": "2.13.0",
+        "zod": "4.6.7",
       },
     },
     "packages/storage": {
