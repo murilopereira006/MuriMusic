@@ -47,3 +47,18 @@ describe('tauri configuration', () => {
     expect(cargo).not.toContain('tauri-plugin-shell');
   });
 });
+
+describe('content security policy source of truth', () => {
+  it('keeps tauri.conf.json identical to the shared policy', async () => {
+    const { TAURI_CSP } = await import('../../apps/player/csp');
+    expect(config.app.security.csp).toBe(TAURI_CSP);
+  });
+
+  it('never allows eval, remote scripts or plugins', async () => {
+    const { META_CSP } = await import('../../apps/player/csp');
+    expect(META_CSP).toContain("script-src 'self';");
+    expect(META_CSP).not.toContain("'unsafe-eval'");
+    expect(META_CSP).toContain("object-src 'none'");
+    expect(META_CSP).not.toContain('frame-ancestors');
+  });
+});

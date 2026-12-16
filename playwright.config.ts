@@ -13,6 +13,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${String(APP_PORT)}`,
     trace: 'off',
     locale: 'pt-BR',
+    channel: 'chrome',
     ...devices['Desktop Chrome'],
   },
   webServer: [
