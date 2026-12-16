@@ -112,6 +112,20 @@ describe('SessionManager.login', () => {
     expect(validator.calls).toBe(0);
   });
 
+  it('rejects plain http unless the user explicitly allows it for this login', async () => {
+    const { manager, validator } = setup();
+    const http = 'http://192.168.1.10:4533';
+    const refused = await manager.login({ baseUrl: http, credentials: password });
+    expect(refused).toEqual(err({ kind: 'invalid_input', field: 'baseUrl.insecure' }));
+    expect(validator.calls).toBe(0);
+    const allowed = await manager.login({
+      baseUrl: http,
+      credentials: password,
+      allowInsecureHttp: true,
+    });
+    expect(allowed.ok).toBe(true);
+  });
+
   it('refuses a second login while a session is active', async () => {
     const { manager } = setup();
     await manager.login({ baseUrl: BASE, credentials: password });

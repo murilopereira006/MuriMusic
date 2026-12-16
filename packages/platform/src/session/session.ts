@@ -126,12 +126,14 @@ export class SessionManager {
   async login(request: {
     readonly baseUrl: string;
     readonly credentials: Credentials;
+    /** Explicit, per login consent to plain HTTP (local network servers). */
+    readonly allowInsecureHttp?: boolean;
     readonly signal?: AbortSignal;
   }): Promise<Result<void, AppError>> {
     if (this.state.status !== 'signed_out')
       return err({ kind: 'invalid_input', field: 'session.active' });
     const base = parseBaseUrl(request.baseUrl, {
-      allowInsecureHttp: this.options.allowInsecureHttp === true,
+      allowInsecureHttp: request.allowInsecureHttp ?? this.options.allowInsecureHttp === true,
     });
     if (!base.ok) return base;
 
