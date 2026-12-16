@@ -17,7 +17,7 @@ const ROOTS = [
   'apps/player/android/app/build/outputs/apk',
   'apps/player/src-tauri/target/release/bundle',
   'dist-artifacts/ios',
-  'dist-artifacts/linux/bundle',
+  'dist-artifacts/linux',
 ];
 
 function walk(dir: string): string[] {

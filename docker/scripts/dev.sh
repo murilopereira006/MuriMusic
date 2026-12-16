@@ -29,7 +29,7 @@ case "$task" in
   rust-test)   lx 'cd apps/player/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test' ;;
   rust-audit)  lx 'cd apps/player/src-tauri && cargo metadata --format-version 1 --locked 2>/dev/null | bun ../../../docker/scripts/rust-licenses.ts' ;;
   linux)       docker compose --profile linux build linux-builder
-               lx 'bun install --frozen-lockfile && bun run build:desktop && mkdir -p /out/linux && cp -r /cache/target/release/bundle /out/linux/ && cp apps/player/src-tauri/Cargo.lock /out/linux/ 2>/dev/null; true' ;;
+               lx 'bun install --frozen-lockfile && bun run build:desktop && mkdir -p /out/linux && cp /cache/target/release/bundle/appimage/*.AppImage /cache/target/release/bundle/deb/*.deb /out/linux/' ;;
   swift-core)  docker compose --profile ios run --rm swift-core ;;
   kotlin-queue) docker compose --profile android run --rm kotlin-jvm ;;
   kotlin-test) ab 'cd apps/player/android && ./gradlew --no-daemon testDebugUnitTest lintDebug' ;;

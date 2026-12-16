@@ -1,6 +1,7 @@
 # Relatório consolidado de implementação — Muri Music
 
 Gerado no commit `c963245` (S60); atualizado após `f6d0462` (build Linux em Docker). Todos os commits são locais. O B08 (este relatório) é o commit seguinte.
+**Atualização de 16/12:** o estado dos motores nativos, do ambiente Docker, dos builds e dos testes está em `containerized-native-report.md`, que prevalece sobre as seções 1, 5 e 8 abaixo.
 Nada abaixo foi inferido de dispositivo físico ou de servidor Navidrome real.
 
 ## 1. Resumo
