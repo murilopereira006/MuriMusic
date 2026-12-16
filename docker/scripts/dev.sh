@@ -30,11 +30,12 @@ case "$task" in
   rust-audit)  lx 'cd apps/player/src-tauri && cargo metadata --format-version 1 --locked 2>/dev/null | bun ../../../docker/scripts/rust-licenses.ts' ;;
   linux)       docker compose --profile linux build linux-builder
                lx 'bun install --frozen-lockfile && bun run build:desktop && mkdir -p /out/linux && cp -r /cache/target/release/bundle /out/linux/ && cp apps/player/src-tauri/Cargo.lock /out/linux/ 2>/dev/null; true' ;;
+  kotlin-queue) docker compose --profile android run --rm kotlin-jvm ;;
   kotlin-test) ab 'cd apps/player/android && ./gradlew --no-daemon testDebugUnitTest lintDebug' ;;
   android)     ab 'bun install --frozen-lockfile && bun run build && cd apps/player && bun x cap sync android && cd android && ./gradlew --no-daemon assembleDebug' ;;
   artifacts)   fe 'bun run artifacts:manifest' ;;
   check)       "$0" lint && "$0" typecheck && "$0" test && "$0" e2e && "$0" audit && "$0" integration ;;
   clean)       # Only containers, networks and cache/test volumes of THIS project. Source and dist-artifacts stay.
                docker compose --profile frontend --profile linux --profile android --profile integration down --volumes --remove-orphans ;;
-  help|*)      sed -n '2,3p' "$0"; echo "tasks: setup lint typecheck test properties e2e integration audit coverage rust-test rust-audit linux kotlin-test android artifacts check clean" ;;
+  help|*)      sed -n '2,3p' "$0"; echo "tasks: setup lint typecheck test properties e2e integration audit coverage rust-test rust-audit linux kotlin-queue kotlin-test android artifacts check clean" ;;
 esac

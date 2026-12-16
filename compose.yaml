@@ -36,6 +36,30 @@ services:
       - cargo-target:/cache/target
       - ./dist-artifacts:/out
 
+  # Pure-Kotlin tests of the Android engine's queue on a plain JVM. No Android SDK and no SDK license needed.
+  kotlin-jvm:
+    profiles: [android]
+    image: gradle:8.14.3-jdk21
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+    cap_drop: [ALL]
+    working_dir: /work
+    environment:
+      GRADLE_USER_HOME: /tmp/gradle # not cached between runs: the volume root would be root-owned
+      HOME: /tmp
+    volumes:
+      - ./docker/android/jvm-check:/work:ro
+      - ./apps/player/android/app/src:/src:ro
+    command:
+      [
+        'gradle',
+        'test',
+        '--no-daemon',
+        '--console=plain',
+        '--project-cache-dir',
+        '/tmp/pc',
+        '-Pkotlin.project.persistent.dir=/tmp/kotlin',
+      ]
+
   android-builder:
     <<: *common
     profiles: [android]

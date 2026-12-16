@@ -40,12 +40,12 @@ export interface EngineOptions {
 }
 
 /**
- * The simulated engine exists only for the browser harness. On Tauri the native engine is used as
- * soon as its bridge is wired. Capacitor engines (Android/iOS) are not wired yet, so they fall back
- * to the harness engine and the app does not play real audio there.
+ * The simulated engine exists only for the browser harness. On Tauri and Capacitor the native engine is
+ * used as soon as its bridge is wired; without a bridge the harness engine is the fallback, so a
+ * half-wired native engine is never composed.
  */
 export function createAudioEngine(options: EngineOptions): AudioEngine {
-  if (options.platform === 'tauri' && options.bridge !== undefined) {
+  if (options.platform !== 'web' && options.bridge !== undefined) {
     return new NativeAudioEngine(options.bridge, createSourceResolver(options.resolver));
   }
   return new MachineAudioEngine();

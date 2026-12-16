@@ -60,6 +60,18 @@ describe('createAudioEngine', () => {
     );
   });
 
+  it('uses the native engine on Capacitor (Android/iOS) when the plugin bridge is available', () => {
+    expect(createAudioEngine({ platform: 'capacitor', bridge, resolver })).toBeInstanceOf(
+      NativeAudioEngine,
+    );
+  });
+
+  it('never uses a bridge on the plain web harness', () => {
+    expect(createAudioEngine({ platform: 'web', bridge, resolver })).toBeInstanceOf(
+      MachineAudioEngine,
+    );
+  });
+
   it('falls back to the harness engine on Tauri without a bridge (never a half-wired native engine)', () => {
     expect(createAudioEngine({ platform: 'tauri', resolver })).toBeInstanceOf(MachineAudioEngine);
   });
