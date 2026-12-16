@@ -8,12 +8,13 @@ import {
   type Page,
   type Result,
   type Track,
+  compact,
 } from '@murimusic/core';
 import { z } from 'zod';
 import { signalOptions } from './browsing';
 import type { SubsonicClient } from './client';
 import { albumSchema, artistSchema, songSchema } from './dto';
-import { albumToAlbum, artistToArtist, compact, songToTrack } from './mappers';
+import { albumToAlbum, artistToArtist, songToTrack } from './mappers';
 import { parseChild } from './parse';
 
 export interface Slice {

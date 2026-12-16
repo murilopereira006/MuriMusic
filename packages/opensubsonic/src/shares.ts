@@ -1,8 +1,8 @@
-import { err, ok, type AppError, type Result } from '@murimusic/core';
+import { err, ok, type AppError, type Result, compact } from '@murimusic/core';
 import { z } from 'zod';
 import { signalOptions } from './browsing';
 import type { SubsonicClient } from './client';
-import { compact } from './mappers';
+import {} from './mappers';
 import { parseChild } from './parse';
 
 export const DEFAULT_SHARE_TTL_MS = 7 * 24 * 60 * 60 * 1000;

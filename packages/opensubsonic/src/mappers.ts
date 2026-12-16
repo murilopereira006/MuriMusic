@@ -1,15 +1,6 @@
 import type { Album, Artist, Playlist, Track } from '@murimusic/core';
-import { secondsToMs } from '@murimusic/core';
+import { compact, secondsToMs } from '@murimusic/core';
 import type { AlbumDto, ArtistDto, PlaylistDto, SongDto } from './dto';
-
-/** Drops keys whose value is undefined (required by exactOptionalPropertyTypes). */
-export function compact<T extends Record<string, unknown>>(
-  value: T,
-): { [K in keyof T]?: Exclude<T[K], undefined> } {
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as {
-    [K in keyof T]?: Exclude<T[K], undefined>;
-  };
-}
 
 function nonBlank(value: string | undefined): string | undefined {
   return value !== undefined && value.trim() !== '' ? value : undefined;
