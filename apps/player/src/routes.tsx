@@ -1,5 +1,5 @@
 import { useT, type MessageKey } from '@murimusic/i18n';
-import { AppShell } from '@murimusic/ui';
+import { AppShell, SessionGate, SettingsPage } from '@murimusic/ui';
 import type { RouteObject } from 'react-router';
 
 function PlaceholderPage({ titleKey }: { readonly titleKey: MessageKey }) {
@@ -13,12 +13,16 @@ function PlaceholderPage({ titleKey }: { readonly titleKey: MessageKey }) {
 
 export const appRoutes: RouteObject[] = [
   {
-    element: <AppShell />,
+    element: (
+      <SessionGate>
+        <AppShell />
+      </SessionGate>
+    ),
     children: [
       { path: '/', element: <PlaceholderPage titleKey="nav.home" /> },
       { path: '/search', element: <PlaceholderPage titleKey="nav.search" /> },
       { path: '/library', element: <PlaceholderPage titleKey="nav.library" /> },
-      { path: '/settings', element: <PlaceholderPage titleKey="nav.settings" /> },
+      { path: '/settings', element: <SettingsPage /> },
     ],
   },
 ];
