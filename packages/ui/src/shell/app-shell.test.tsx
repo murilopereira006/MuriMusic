@@ -68,4 +68,11 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Library' })).toBeInTheDocument();
   });
+
+  it('moves focus to the content after navigating, not on first render', async () => {
+    await renderAt('/');
+    expect(screen.getByRole('main')).not.toHaveFocus();
+    await userEvent.click(screen.getByRole('link', { name: 'Buscar' }));
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
 });

@@ -5,6 +5,7 @@ import {
   AppShell,
   DownloadsPage,
   FavoritesPage,
+  GlobalShortcuts,
   LibraryPage,
   MiniPlayer,
   PlayerPage,
@@ -24,6 +25,7 @@ export const appRoutes: RouteObject[] = [
   {
     element: (
       <SessionGate>
+        <GlobalShortcuts />
         <AppShell player={<MiniPlayer />} status={<SyncStatus />} />
       </SessionGate>
     ),

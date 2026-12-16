@@ -273,4 +273,17 @@ export const en = {
   'share.noPermission': 'Your account cannot create share links on this server.',
   'share.warning':
     'The link is public: it does not include your password, but anyone who has it can open it until it expires.',
+  'shortcuts.title': 'Keyboard shortcuts',
+  'shortcuts.open': 'Keyboard shortcuts',
+  'shortcuts.playPause': 'Play or pause',
+  'shortcuts.next': 'Next track',
+  'shortcuts.previous': 'Previous track',
+  'shortcuts.seekForward': 'Skip forward 10 seconds',
+  'shortcuts.seekBack': 'Skip back 10 seconds',
+  'shortcuts.search': 'Go to search',
+  'shortcuts.help': 'Show this list',
+  'shortcuts.shuffle': 'Toggle shuffle',
+  'shortcuts.close': 'Close',
+  'key.space': 'Space',
+  'a11y.pageLoaded': '{{title}} loaded',
 } as const satisfies Record<keyof typeof ptBR, string>;

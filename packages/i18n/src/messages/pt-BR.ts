@@ -274,4 +274,17 @@ export const ptBR = {
   'share.noPermission': 'Sua conta não pode criar links de compartilhamento neste servidor.',
   'share.warning':
     'O link é público: não inclui sua senha, mas quem o tiver poderá abri-lo até expirar.',
+  'shortcuts.title': 'Atalhos de teclado',
+  'shortcuts.open': 'Atalhos de teclado',
+  'shortcuts.playPause': 'Reproduzir ou pausar',
+  'shortcuts.next': 'Próxima faixa',
+  'shortcuts.previous': 'Faixa anterior',
+  'shortcuts.seekForward': 'Avançar 10 segundos',
+  'shortcuts.seekBack': 'Voltar 10 segundos',
+  'shortcuts.search': 'Ir para a busca',
+  'shortcuts.help': 'Mostrar esta lista',
+  'shortcuts.shuffle': 'Ativar ou desativar aleatório',
+  'shortcuts.close': 'Fechar',
+  'key.space': 'Espaço',
+  'a11y.pageLoaded': '{{title}} carregada',
 } as const;

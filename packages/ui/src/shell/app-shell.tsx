@@ -1,7 +1,7 @@
 import { useT, type MessageKey } from '@murimusic/i18n';
 import { Home, Library, Search, Settings } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { cn } from '../cn';
 
 export interface NavItem {
@@ -38,6 +38,17 @@ export interface AppShellProps {
  */
 export function AppShell({ player, status }: AppShellProps) {
   const t = useT();
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  // After a route change keyboard and screen reader users start at the new content, not the nav.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    main.current?.focus();
+  }, [pathname]);
   return (
     <div className="grid h-dvh grid-rows-[1fr_auto_auto] bg-[var(--color-bg)] text-[var(--color-text)] md:grid-cols-[15rem_1fr] md:grid-rows-[1fr_auto]">
       <a
@@ -47,12 +58,15 @@ export function AppShell({ player, status }: AppShellProps) {
         {t('a11y.skipToContent')}
       </a>
       <main
+        ref={main}
         id="content"
         tabIndex={-1}
         className="min-h-0 overflow-y-auto pt-[var(--safe-top)] pl-[var(--safe-left)] pr-[var(--safe-right)] md:col-start-2 md:row-start-1"
       >
         {status}
-        <Outlet />
+        <div className="mx-auto w-full max-w-6xl">
+          <Outlet />
+        </div>
       </main>
       {player === undefined ? null : <div className="md:col-span-2 md:row-start-2">{player}</div>}
       <nav

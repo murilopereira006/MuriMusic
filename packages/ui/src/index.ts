@@ -48,3 +48,5 @@ export * from './sync/sync-status';
 export * from './sync/sync-page';
 export * from './share/ports';
 export * from './share/share-dialog';
+export * from './shell/global-shortcuts';
+export * from './shell/shortcuts';
