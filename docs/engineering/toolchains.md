@@ -11,7 +11,7 @@ Versions are pinned so a build can be repeated. `bun run preflight [platform]` c
 | JDK           | 21 (full JDK, `javac`)                    | Android                          |                                                                  |
 | Android SDK   | platform 36, build-tools matching AGP     | Android                          | `ANDROID_HOME` must point to it; minSdk 24                       |
 | Gradle        | wrapper (`gradle-wrapper.properties`)     | Android                          | wrapper jar is committed                                         |
-| Rust          | 1.88.0 (`src-tauri/rust-toolchain.toml`)  | Windows, Linux                   | MSVC target on Windows                                           |
+| Rust          | 1.92.0 (`src-tauri/rust-toolchain.toml`)  | Windows, Linux                   | MSVC target on Windows                                           |
 | Tauri CLI     | 2.13.1                                    | Windows, Linux                   |                                                                  |
 | WebView       | WebView2 (Windows), WebKitGTK 4.1 (Linux) | desktop                          |                                                                  |
 | Xcode         | 16+ on macOS                              | iOS                              | not available without Apple hardware                             |

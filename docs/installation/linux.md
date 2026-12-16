@@ -1,6 +1,6 @@
 # Linux (x86_64)
 
-Build on Linux with Rust 1.88 and the WebKitGTK 4.1 packages listed in `docs/engineering/toolchains.md`.
+Build on Linux with Rust 1.92 and the WebKitGTK 4.1 packages listed in `docs/engineering/toolchains.md`.
 
 ```bash
 bun run build:desktop     # AppImage and DEB

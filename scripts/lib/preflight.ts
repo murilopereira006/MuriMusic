@@ -34,7 +34,7 @@ export const REQUIREMENTS: readonly Requirement[] = [
     platforms: ['windows', 'linux'],
     command: 'rustc',
     args: ['--version'],
-    minVersion: '1.88.0',
+    minVersion: '1.92.0',
     hint: 'https://rustup.rs (see src-tauri/rust-toolchain.toml)',
   },
   {
@@ -42,7 +42,7 @@ export const REQUIREMENTS: readonly Requirement[] = [
     platforms: ['windows', 'linux'],
     command: 'cargo',
     args: ['--version'],
-    minVersion: '1.88.0',
+    minVersion: '1.92.0',
     hint: 'installed with rustup',
   },
   {

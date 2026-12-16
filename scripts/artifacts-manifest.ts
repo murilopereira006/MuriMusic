@@ -17,11 +17,13 @@ const ROOTS = [
   'apps/player/android/app/build/outputs/apk',
   'apps/player/src-tauri/target/release/bundle',
   'dist-artifacts/ios',
+  'dist-artifacts/linux/bundle',
 ];
 
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
+    if (name === 'tools') return []; // bundler helper binaries, not deliverables
     const full = join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });

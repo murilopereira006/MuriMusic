@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+dist
+dist-artifacts
+**/target
+.git
+muri-music-planejamento
+test-results
+**/build
+**/.gradle
