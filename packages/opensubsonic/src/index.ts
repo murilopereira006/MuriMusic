@@ -21,3 +21,4 @@ export * from './starred';
 export * from './playlists';
 export * from './play-queue';
 export * from './shares';
+export * from './scrobble';

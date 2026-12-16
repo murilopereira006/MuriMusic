@@ -51,6 +51,9 @@
     "packages/audio": {
       "name": "@murimusic/audio",
       "version": "0.1.0",
+      "dependencies": {
+        "@murimusic/core": "workspace:*",
+      },
     },
     "packages/core": {
       "name": "@murimusic/core",
