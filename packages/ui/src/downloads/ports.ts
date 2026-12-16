@@ -14,7 +14,7 @@ export interface DownloadJobView {
   readonly trackId: string;
   readonly title: string;
   readonly state: 'queued' | 'running' | 'paused' | 'failed';
-  readonly error?: string | undefined;
+  readonly error?: AppError['kind'] | undefined;
 }
 
 export interface CollectionProgressView {

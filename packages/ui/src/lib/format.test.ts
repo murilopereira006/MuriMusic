@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from './format';
+import { formatDuration, sizeParts } from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -14,5 +14,19 @@ describe('formatDuration', () => {
     [Number.NaN, '0:00'],
   ])('formats %s as %s', (input, expected) => {
     expect(formatDuration(input)).toBe(expected);
+  });
+});
+
+describe('sizeParts', () => {
+  it('picks decimal units', () => {
+    expect(sizeParts(0)).toEqual({ unit: 'b', value: '0' });
+    expect(sizeParts(999)).toEqual({ unit: 'b', value: '999' });
+    expect(sizeParts(1500)).toEqual({ unit: 'kb', value: '2' });
+    expect(sizeParts(12_340_000)).toEqual({ unit: 'mb', value: '12.3' });
+    expect(sizeParts(1_000_000_000)).toEqual({ unit: 'gb', value: '1.0' });
+  });
+  it('treats invalid input as zero', () => {
+    expect(sizeParts(Number.NaN)).toEqual({ unit: 'b', value: '0' });
+    expect(sizeParts(-5)).toEqual({ unit: 'b', value: '0' });
   });
 });

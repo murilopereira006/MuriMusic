@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { LANGUAGES, useT, type Language } from '@murimusic/i18n';
 import { useState } from 'react';
 import { Button } from '../components/button';
@@ -20,6 +21,13 @@ export function SettingsPage() {
   return (
     <section className="flex flex-col gap-8 p-4">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+
+      <Link
+        to="/downloads"
+        className="flex min-h-11 items-center rounded-lg bg-[var(--color-surface-1)] px-4 font-semibold hover:bg-[var(--color-surface-2)]"
+      >
+        {t('downloads.open')}
+      </Link>
 
       {view.status === 'signed_out' ? null : (
         <section aria-labelledby="account-heading" className="flex flex-col gap-3">

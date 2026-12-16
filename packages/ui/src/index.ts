@@ -42,3 +42,4 @@ export * from './player/queue-page';
 export * from './library/track-actions';
 export * from './lyrics/lyrics-view';
 export * from './lyrics/active-line';
+export * from './downloads/downloads-page';
