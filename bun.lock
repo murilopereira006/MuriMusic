@@ -67,6 +67,10 @@
     "packages/opensubsonic": {
       "name": "@murimusic/opensubsonic",
       "version": "0.1.0",
+      "dependencies": {
+        "@murimusic/core": "workspace:*",
+        "zod": "4.6.7",
+      },
     },
     "packages/platform": {
       "name": "@murimusic/platform",
