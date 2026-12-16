@@ -4,7 +4,15 @@ dist
 dist-artifacts
 **/target
 .git
+.github
 muri-music-planejamento
 test-results
+playwright-report
+coverage
 **/build
 **/.gradle
+**/local.properties
+*.jks
+*.keystore
+.env
+.env.*

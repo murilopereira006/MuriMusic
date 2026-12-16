@@ -13,7 +13,9 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${String(APP_PORT)}`,
     trace: 'off',
     locale: 'pt-BR',
-    channel: 'chrome',
+    ...(process.env['PLAYWRIGHT_CHANNEL'] === 'bundled' ? {} : { channel: 'chrome' as const }),
+    // Inside the container the container is the sandbox; Chromium's own needs privileges we do not grant.
+    launchOptions: { args: process.env['MURI_IN_CONTAINER'] ? ['--no-sandbox'] : [] },
     ...devices['Desktop Chrome'],
   },
   webServer: [

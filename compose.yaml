@@ -1,0 +1,29 @@
+# Containerized development. The host needs only Docker and Docker Compose.
+#   export HOST_UID=$(id -u) HOST_GID=$(id -g)   (bun run docker:* does this for you)
+# Every service sits behind a profile so `docker compose up` starts nothing by accident.
+name: muri
+
+# no-new-privileges is deliberately absent: it makes exec fail under the snap Docker AppArmor profile on this host.
+x-common: &common
+  user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+  working_dir: /work
+  volumes:
+    - .:/work
+  cap_drop: [ALL]
+
+services:
+  frontend:
+    <<: *common
+    profiles: [frontend, ci]
+    build: { context: ., dockerfile: docker/frontend/Dockerfile }
+    image: muri/frontend:dev
+    shm_size: 1gb
+    volumes:
+      - .:/work
+      - bun-cache:/cache/bun
+    environment:
+      HOME: /home/dev
+      NAVIDROME_URL: ''
+
+volumes:
+  bun-cache:
