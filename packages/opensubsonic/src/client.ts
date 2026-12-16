@@ -31,6 +31,8 @@ export interface CallOptions {
   readonly signal?: AbortSignal;
   /** Safe to repeat. Defaults to true for GET and false for POST. */
   readonly idempotent?: boolean;
+  /** `none` omits credentials (only for endpoints defined as unauthenticated). */
+  readonly auth?: 'default' | 'none';
 }
 
 export class SubsonicClient {
@@ -46,6 +48,14 @@ export class SubsonicClient {
     this.random = options.random ?? Math.random;
   }
 
+  get authKind(): AuthMethod['kind'] {
+    return this.options.auth.kind;
+  }
+
+  get username(): string | undefined {
+    return this.options.auth.kind === 'password' ? this.options.auth.username : undefined;
+  }
+
   async call(
     endpoint: string,
     params: ParamList,
@@ -57,7 +67,7 @@ export class SubsonicClient {
 
     let last: Result<ResponseBody, AppError> = err({ kind: 'unknown' });
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      last = await this.attempt(endpoint, params, method, options.signal);
+      last = await this.attempt(endpoint, params, method, options.signal, options.auth === 'none');
       if (last.ok || !isRetryable(last.error) || attempt === maxRetries) return last;
       await this.sleep(this.delayFor(last.error, attempt));
     }
@@ -75,13 +85,14 @@ export class SubsonicClient {
     params: ParamList,
     method: 'GET' | 'POST',
     signal: AbortSignal | undefined,
+    anonymous: boolean,
   ): Promise<Result<ResponseBody, AppError>> {
     // Common parameters (and a fresh salt) are rebuilt for each attempt; specific ones travel in the body for POST.
     const common = buildParams([
       ['v', PROTOCOL_VERSION],
       ['c', CLIENT_NAME],
       ['f', 'json'],
-      ...authParams(this.options.auth, this.randomBytes),
+      ...(anonymous ? [] : authParams(this.options.auth, this.randomBytes)),
       ...(method === 'GET' ? params : []),
     ]);
     const url = `${endpointUrl(this.options.baseUrl, endpoint)}?${common.toString()}`;

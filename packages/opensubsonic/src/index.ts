@@ -7,3 +7,4 @@ export * from './http-errors';
 export * from './params';
 export * from './redact';
 export * from './transport';
+export * from './capabilities';
