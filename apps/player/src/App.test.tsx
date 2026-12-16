@@ -1,5 +1,11 @@
 import { createI18n } from '@murimusic/i18n';
-import { FakeCatalog, FakePreferences, FakeSession, activeView } from '@murimusic/ui/testing';
+import {
+  FakeCatalog,
+  FakePlayer,
+  FakePreferences,
+  FakeSession,
+  activeView,
+} from '@murimusic/ui/testing';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
@@ -18,7 +24,8 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
         session,
         preferences: new FakePreferences(),
         catalog: new FakeCatalog(),
-        offline: { downloadedAlbums: () => [] },
+        offline: { downloadedAlbums: () => [], searchTracks: () => [] },
+        player: new FakePlayer(),
       }}
     />,
   );

@@ -39,6 +39,21 @@ export function createCatalogPort(source: ApiSource): CatalogPort {
       if (!apis.ok) return apis;
       return apis.value.home.getAlbumList(kind, { offset, size: 40 }, signal);
     },
+    async search(query, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.search.search({ query }, signal);
+    },
+    async genres(signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.search.getGenres(signal);
+    },
+    async songsByGenre(genre, offset, signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      return apis.value.search.getSongsByGenre(genre, { count: 50, offset }, signal);
+    },
     coverUrl(coverArt, size) {
       if (coverArt === undefined) return undefined;
       const client = source.peek()?.client;

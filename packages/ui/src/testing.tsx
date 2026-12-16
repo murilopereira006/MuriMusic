@@ -1,10 +1,22 @@
-import { err, ok, type Album, type AppError, type Page, type Result } from '@murimusic/core';
+import {
+  err,
+  ok,
+  type Album,
+  type AppError,
+  type Genre,
+  type Page,
+  type PlaybackState,
+  type Repeat,
+  type Result,
+  type Track,
+} from '@murimusic/core';
 import { createI18n, I18nProvider, type Language } from '@murimusic/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
-import type { AlbumListKind, CatalogPort, HomeData } from './catalog/ports';
+import type { AlbumListKind, CatalogPort, HomeData, SearchResultsView } from './catalog/ports';
+import type { PlayerPort } from './player/ports';
 import {
   ServicesProvider,
   type AppServices,
@@ -80,7 +92,90 @@ export const album = (id: string, name: string, artist = 'Artista'): Album => ({
   coverArt: `cover-${id}`,
 });
 
+export const track = (id: string, title: string, artist = 'Artista'): Track => ({
+  id,
+  title,
+  artist,
+  album: 'Disco',
+  albumId: 'al',
+  coverArt: 'cover-al',
+  durationMs: 61_000,
+});
+
 const EMPTY_PAGE: Result<Page<Album>, AppError> = ok({ items: [], nextOffset: null });
+
+const EMPTY_PLAYBACK: PlaybackState = {
+  queue: [],
+  currentEntryId: null,
+  positionMs: 0,
+  durationMs: null,
+  status: 'idle',
+  shuffle: false,
+  repeat: 'off',
+  revision: 0,
+};
+
+export class FakePlayer implements PlayerPort {
+  readonly played: { ids: string[]; startIndex: number }[] = [];
+  readonly calls: string[] = [];
+  private listeners = new Set<() => void>();
+  constructor(private view: PlaybackState = EMPTY_PLAYBACK) {}
+
+  getView(): PlaybackState {
+    return this.view;
+  }
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  set(view: PlaybackState): void {
+    this.view = view;
+    this.listeners.forEach((l) => {
+      l();
+    });
+  }
+  private record(name: string): Promise<void> {
+    this.calls.push(name);
+    return Promise.resolve();
+  }
+  playTracks(tracks: readonly Track[], startIndex: number): Promise<void> {
+    this.played.push({ ids: tracks.map((t) => t.id), startIndex });
+    return Promise.resolve();
+  }
+  toggle(): Promise<void> {
+    return this.record('toggle');
+  }
+  next(): Promise<void> {
+    return this.record('next');
+  }
+  previous(): Promise<void> {
+    return this.record('previous');
+  }
+  seek(positionMs: number): Promise<void> {
+    return this.record(`seek:${String(positionMs)}`);
+  }
+  setShuffle(enabled: boolean): Promise<void> {
+    return this.record(`shuffle:${String(enabled)}`);
+  }
+  setRepeat(mode: Repeat): Promise<void> {
+    return this.record(`repeat:${mode}`);
+  }
+  addToEnd(tracks: readonly Track[]): Promise<void> {
+    return this.record(`addToEnd:${tracks.map((t) => t.id).join(',')}`);
+  }
+  playNext(tracks: readonly Track[]): Promise<void> {
+    return this.record(`playNext:${tracks.map((t) => t.id).join(',')}`);
+  }
+  moveEntry(entryId: string, toIndex: number): Promise<void> {
+    return this.record(`move:${entryId}:${String(toIndex)}`);
+  }
+  removeEntry(entryId: string): Promise<void> {
+    return this.record(`remove:${entryId}`);
+  }
+  clear(): Promise<void> {
+    return this.record('clear');
+  }
+}
 
 export class FakeCatalog implements CatalogPort {
   home: HomeData = {
@@ -95,6 +190,15 @@ export class FakeCatalog implements CatalogPort {
   homeGate: Promise<void> | null = null;
   pages: Result<Page<Album>, AppError>[] = [];
   readonly albumListCalls: { kind: AlbumListKind; offset: number }[] = [];
+  genreList: Result<readonly Genre[], AppError> = ok([]);
+  searchResult: Result<SearchResultsView, AppError> = ok({
+    artists: { items: [], nextOffset: null },
+    albums: { items: [], nextOffset: null },
+    songs: { items: [], nextOffset: null },
+  });
+  readonly searchCalls: string[] = [];
+  genrePages: Result<Page<Track>, AppError>[] = [];
+  readonly genreCalls: { genre: string; offset: number }[] = [];
 
   async loadHome(): Promise<HomeData> {
     this.homeCalls += 1;
@@ -104,6 +208,17 @@ export class FakeCatalog implements CatalogPort {
   albumList(kind: AlbumListKind, offset: number): Promise<Result<Page<Album>, AppError>> {
     this.albumListCalls.push({ kind, offset });
     return Promise.resolve(this.pages.shift() ?? EMPTY_PAGE);
+  }
+  search(query: string): Promise<Result<SearchResultsView, AppError>> {
+    this.searchCalls.push(query);
+    return Promise.resolve(this.searchResult);
+  }
+  genres(): Promise<Result<readonly Genre[], AppError>> {
+    return Promise.resolve(this.genreList);
+  }
+  songsByGenre(genre: string, offset: number): Promise<Result<Page<Track>, AppError>> {
+    this.genreCalls.push({ genre, offset });
+    return Promise.resolve(this.genrePages.shift() ?? ok({ items: [], nextOffset: null }));
   }
   coverUrl(coverArt: string | undefined, size: number): string | undefined {
     return coverArt === undefined ? undefined : `https://img.test/${coverArt}?s=${String(size)}`;
@@ -138,7 +253,8 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
     session: new FakeSession(activeView()),
     preferences: new FakePreferences(),
     catalog: new FakeCatalog(),
-    offline: { downloadedAlbums: () => [] },
+    offline: { downloadedAlbums: () => [], searchTracks: () => [] },
+    player: new FakePlayer(),
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

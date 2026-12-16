@@ -1,5 +1,13 @@
 import { useT, type MessageKey } from '@murimusic/i18n';
-import { AlbumListPage, AppShell, HomePage, SessionGate, SettingsPage } from '@murimusic/ui';
+import {
+  AlbumListPage,
+  AppShell,
+  GenrePage,
+  HomePage,
+  SearchPage,
+  SessionGate,
+  SettingsPage,
+} from '@murimusic/ui';
 import type { RouteObject } from 'react-router';
 
 function PlaceholderPage({ titleKey }: { readonly titleKey: MessageKey }) {
@@ -21,7 +29,8 @@ export const appRoutes: RouteObject[] = [
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/albums/:kind', element: <AlbumListPage /> },
-      { path: '/search', element: <PlaceholderPage titleKey="nav.search" /> },
+      { path: '/search', element: <SearchPage /> },
+      { path: '/genre/:name', element: <GenrePage /> },
       { path: '/library', element: <PlaceholderPage titleKey="nav.library" /> },
       { path: '/settings', element: <SettingsPage /> },
     ],

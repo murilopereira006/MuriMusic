@@ -1,5 +1,10 @@
 import { err, ok, type Album, type AppError, type Result } from '@murimusic/core';
-import { FetchTransport, SubsonicClient, type HomeApi } from '@murimusic/opensubsonic';
+import {
+  FetchTransport,
+  SubsonicClient,
+  type HomeApi,
+  type SearchApi,
+} from '@murimusic/opensubsonic';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiSet } from './api-provider';
 import { createCatalogPort, type ApiSource } from './catalog-adapter';
@@ -30,8 +35,16 @@ function source(apis: Result<ApiSet, AppError>, peek: ApiSet | null = null) {
   };
 }
 
-function apiSet(home: Partial<Pick<HomeApi, 'loadHome' | 'getAlbumList'>>): ApiSet {
-  return { client, capabilities: {} as ApiSet['capabilities'], home: home as HomeApi };
+function apiSet(
+  home: Partial<Pick<HomeApi, 'loadHome' | 'getAlbumList'>>,
+  search: Partial<Pick<SearchApi, 'search' | 'getGenres' | 'getSongsByGenre'>> = {},
+): ApiSet {
+  return {
+    client,
+    capabilities: {} as ApiSet['capabilities'],
+    home: home as HomeApi,
+    search: search as SearchApi,
+  };
 }
 
 describe('createCatalogPort', () => {
@@ -62,6 +75,24 @@ describe('createCatalogPort', () => {
     const port = createCatalogPort(source(ok(apiSet({ getAlbumList }))).value);
     await port.albumList('newest', 80);
     expect(getAlbumList).toHaveBeenCalledWith('newest', { offset: 80, size: 40 }, undefined);
+  });
+
+  it('delegates search, genres and songs by genre', async () => {
+    const empty = { items: [], nextOffset: null };
+    const search = vi.fn(() =>
+      Promise.resolve(ok({ artists: empty, albums: empty, songs: empty })),
+    );
+    const getGenres = vi.fn(() => Promise.resolve(ok([{ name: 'Rock' }])));
+    const getSongsByGenre = vi.fn(() => Promise.resolve(ok(empty)));
+    const port = createCatalogPort(
+      source(ok(apiSet({}, { search, getGenres, getSongsByGenre }))).value,
+    );
+    await port.search('alfa');
+    await port.genres();
+    await port.songsByGenre('Rock', 50);
+    expect(search).toHaveBeenCalledWith({ query: 'alfa' }, undefined);
+    expect(getGenres).toHaveBeenCalled();
+    expect(getSongsByGenre).toHaveBeenCalledWith('Rock', { count: 50, offset: 50 }, undefined);
   });
 
   it('builds a stable artwork URL per id and size, and refreshes it after an account change', () => {

@@ -14,9 +14,12 @@ import { AtomicJsonStore, CredentialVault, type SecureStore } from '@murimusic/s
 import { ApiProvider } from './api-provider';
 import { createCatalogPort } from './catalog-adapter';
 import { MemorySecureStore } from '@murimusic/storage/testing';
+import { PlayerController } from '@murimusic/audio';
+import { MachineAudioEngine } from '@murimusic/audio/testing';
 import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
 import { createPreferences } from './preferences';
+import { createPlayerPort } from './player-adapter';
 import { createSessionPort } from './session-adapter';
 
 export type RuntimePlatform = 'capacitor' | 'tauri' | 'web';
@@ -94,12 +97,20 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
   await session.restore();
   const apis = new ApiProvider({ session, vault, transport });
 
+  // The browser harness plays through the simulated engine; native engines replace it per platform.
+  const controller = new PlayerController({
+    engine: new MachineAudioEngine(),
+    store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'player'),
+  });
+  await controller.start();
+
   return {
     services: {
       session: createSessionPort(session),
       preferences,
       catalog: createCatalogPort(apis),
-      offline: { downloadedAlbums: () => [] },
+      offline: { downloadedAlbums: () => [], searchTracks: () => [] },
+      player: createPlayerPort(controller),
     },
     i18n,
     session,

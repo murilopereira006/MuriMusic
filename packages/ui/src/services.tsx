@@ -2,6 +2,7 @@ import type { AppError, Result } from '@murimusic/core';
 import type { Language } from '@murimusic/i18n';
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import type { CatalogPort, OfflineCatalogPort } from './catalog/ports';
+import type { PlayerPort } from './player/ports';
 import type { ThemeMode } from './theme';
 
 /** What the UI needs to know about the session; adapters map the real session manager to it. */
@@ -51,6 +52,7 @@ export interface AppServices {
   readonly preferences: PreferencesPort;
   readonly catalog: CatalogPort;
   readonly offline: OfflineCatalogPort;
+  readonly player: PlayerPort;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);

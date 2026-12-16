@@ -94,6 +94,7 @@ describe('HomePage', () => {
           downloadedAlbums: () => [
             { albumId: 'a1', name: 'Disco baixado', artist: 'Ana', trackCount: 3 },
           ],
+          searchTracks: () => [],
         },
       },
     });

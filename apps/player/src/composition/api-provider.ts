@@ -1,6 +1,7 @@
 import { err, ok, type AppError, type Result } from '@murimusic/core';
 import {
   HomeApi,
+  SearchApi,
   SubsonicClient,
   type HttpTransport,
   type ServerCapabilities,
@@ -13,6 +14,7 @@ export interface ApiSet {
   readonly client: SubsonicClient;
   readonly capabilities: ServerCapabilities;
   readonly home: HomeApi;
+  readonly search: SearchApi;
 }
 
 export interface ApiProviderOptions {
@@ -69,7 +71,12 @@ export class ApiProvider {
       transport: this.options.transport,
       formPost: state.capabilities.features.formPost,
     });
-    const apis: ApiSet = { client, capabilities: state.capabilities, home: new HomeApi(client) };
+    const apis: ApiSet = {
+      client,
+      capabilities: state.capabilities,
+      home: new HomeApi(client),
+      search: new SearchApi(client),
+    };
     this.cached = { key: state, apis };
     return ok(apis);
   }
