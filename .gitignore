@@ -24,3 +24,5 @@ graphify-out/
 artifacts/
 test-results/
 playwright-report/
+dist-artifacts/
+local.properties

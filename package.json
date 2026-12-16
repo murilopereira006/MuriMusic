@@ -26,7 +26,8 @@
     "test:e2e": "playwright test",
     "audit:licenses": "bun scripts/audit-licenses.ts",
     "audit:security": "bun scripts/audit-security.ts",
-    "preflight": "bun scripts/preflight.ts"
+    "preflight": "bun scripts/preflight.ts",
+    "build:android": "bun scripts/build-android.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

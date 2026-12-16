@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,35 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Signing inputs come only from the operator's environment (never from files in this repository).
+    // Without all four variables the release build stays UNSIGNED and is named accordingly.
+    def keystorePath = System.getenv('MURI_KEYSTORE_PATH')
+    def keystorePassword = System.getenv('MURI_KEYSTORE_PASSWORD')
+    def keyAlias = System.getenv('MURI_KEY_ALIAS')
+    def keyPassword = System.getenv('MURI_KEY_PASSWORD')
+    def hasSigningInputs = [keystorePath, keystorePassword, keyAlias, keyPassword].every { it }
+    if (hasSigningInputs) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAlias
+                keyPassword keyPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
         release {
+            if (hasSigningInputs) {
+                signingConfig signingConfigs.release
+            } else {
+                versionNameSuffix '-unsigned'
+            }
+            debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
