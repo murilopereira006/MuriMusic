@@ -25,3 +25,18 @@ export function parseVariant(args: readonly string[]): AndroidVariant | null {
   const value = index === -1 ? 'debug' : args[index + 1];
   return value === 'debug' || value === 'release' ? value : null;
 }
+
+/** AltStore sideloading expects `Payload/<App>.app` zipped as an `.ipa`; signing happens on the user's side. */
+export interface IpaLayout {
+  readonly payloadDir: string;
+  readonly appBundle: string;
+  readonly ipaName: string;
+}
+
+export function ipaLayout(version: string): IpaLayout {
+  return {
+    payloadDir: 'Payload',
+    appBundle: 'Payload/App.app',
+    ipaName: `MuriMusic-${version}-unsigned.ipa`,
+  };
+}

@@ -30,3 +30,14 @@ describe('build plan helpers', () => {
     expect(parseVariant(['--variant', 'staging'])).toBeNull();
   });
 });
+
+describe('ios plan', () => {
+  it('names the sideload package as unsigned and keeps the Payload layout', async () => {
+    const { ipaLayout } = await import('./build-plan');
+    expect(ipaLayout('0.1.0')).toEqual({
+      payloadDir: 'Payload',
+      appBundle: 'Payload/App.app',
+      ipaName: 'MuriMusic-0.1.0-unsigned.ipa',
+    });
+  });
+});
