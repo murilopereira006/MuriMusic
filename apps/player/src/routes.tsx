@@ -5,6 +5,8 @@ import {
   AppShell,
   FavoritesPage,
   LibraryPage,
+  MiniPlayer,
+  PlayerPage,
   PlaylistPage,
   GenrePage,
   HomePage,
@@ -18,7 +20,7 @@ export const appRoutes: RouteObject[] = [
   {
     element: (
       <SessionGate>
-        <AppShell />
+        <AppShell player={<MiniPlayer />} />
       </SessionGate>
     ),
     children: [
@@ -28,6 +30,7 @@ export const appRoutes: RouteObject[] = [
       { path: '/genre/:name', element: <GenrePage /> },
       { path: '/album/:id', element: <AlbumPage /> },
       { path: '/artist/:id', element: <ArtistPage /> },
+      { path: '/player', element: <PlayerPage /> },
       { path: '/library', element: <LibraryPage /> },
       { path: '/favorites', element: <FavoritesPage /> },
       { path: '/playlist/:id', element: <PlaylistPage /> },

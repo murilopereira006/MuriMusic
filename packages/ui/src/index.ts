@@ -35,3 +35,6 @@ export * from './library/favorite-button';
 export * from './library/favorites-page';
 export * from './library/library-page';
 export * from './library/playlist-page';
+export * from './player/mini-player';
+export * from './player/player-page';
+export * from './player/transport-controls';
