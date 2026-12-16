@@ -1,0 +1,177 @@
+import { canEditPlaylist, err, ok, type AppError, type Result } from '@murimusic/core';
+import type {
+  ConflictChoice,
+  FavoritesPort,
+  PlaylistsPort,
+  PlaylistView,
+  WriteOutcome,
+} from '@murimusic/ui';
+import type { ApiSet } from './api-provider';
+import type { ApiSource } from './catalog-adapter';
+
+type Outcome = Result<WriteOutcome, AppError>;
+
+/** Maps the API outcomes to what the UI shows. A conflict means nothing was sent. */
+function fromEdit(result: Result<{ status: string }, AppError>, playlistId?: string): Outcome {
+  if (!result.ok) return result;
+  switch (result.value.status) {
+    case 'applied':
+    case 'created':
+    case 'deleted':
+      return ok(
+        playlistId === undefined ? { status: 'applied' } : { status: 'applied', playlistId },
+      );
+    case 'uncertain':
+      return ok({ status: 'uncertain' });
+    default:
+      return ok({ status: 'not_applied' });
+  }
+}
+
+export interface PlaylistOfflineQueue {
+  /** True when the session is offline (writes are queued instead of sent). */
+  readonly isOffline: () => boolean;
+  createDraft(name: string, trackIds: readonly string[]): Promise<void>;
+  hasConflict(playlistId: string): boolean;
+  resolve(playlistId: string, choice: ConflictChoice): Promise<Result<void, AppError>>;
+  queueEdit(
+    playlistId: string,
+    edit: { rename?: string; removeIndex?: number; addTrackIds?: readonly string[] },
+    base: readonly string[],
+  ): Promise<void>;
+}
+
+/** Adapts the playlist API (and the offline draft queue when available) to the UI port. */
+export function createPlaylistsPort(
+  source: ApiSource,
+  queue?: PlaylistOfflineQueue,
+): PlaylistsPort {
+  // Last known server order per playlist: edits are prepared against it so a concurrent change
+  // surfaces as a conflict instead of silently removing the wrong entry.
+  const snapshots = new Map<string, readonly string[]>();
+
+  const withApis = async <T>(
+    action: (apis: ApiSet) => Promise<Result<T, AppError>>,
+  ): Promise<Result<T, AppError>> => {
+    const apis = await source.get();
+    return apis.ok ? action(apis.value) : apis;
+  };
+  const queued = (): Result<WriteOutcome, AppError> => ok({ status: 'queued' });
+
+  return {
+    list: (signal) => withApis((a) => a.playlists.getPlaylists(signal)),
+    async get(id, signal) {
+      const loaded = await withApis(async (a) => {
+        const detail = await a.playlists.getPlaylist(id, signal);
+        if (!detail.ok) return detail;
+        snapshots.set(
+          id,
+          detail.value.tracks.map((t) => t.id),
+        );
+        const view: PlaylistView = {
+          detail: detail.value,
+          editable: canEditPlaylist(detail.value.playlist, a.username),
+          conflict: queue?.hasConflict(id) === true,
+        };
+        return ok(view);
+      });
+      return loaded;
+    },
+    async create(name, trackIds) {
+      if (queue?.isOffline() === true) {
+        await queue.createDraft(name, trackIds);
+        return queued();
+      }
+      return withApis(async (a) => {
+        const created = await a.playlists.createPlaylist({ name, songIds: trackIds });
+        if (!created.ok) return created;
+        return created.value.status === 'created'
+          ? ok<WriteOutcome>({ status: 'applied', playlistId: created.value.playlist.id })
+          : ok<WriteOutcome>({ status: 'uncertain' });
+      });
+    },
+    async rename(id, name) {
+      const base = snapshots.get(id) ?? [];
+      if (queue?.isOffline() === true) {
+        await queue.queueEdit(id, { rename: name }, base);
+        return queued();
+      }
+      return withApis(async (a) => fromEdit(await a.playlists.editPlaylist(id, { rename: name })));
+    },
+    async removeAt(id, index) {
+      const base = snapshots.get(id) ?? [];
+      if (queue?.isOffline() === true) {
+        await queue.queueEdit(id, { removeIndex: index }, base);
+        return queued();
+      }
+      return withApis(async (a) =>
+        fromEdit(
+          await a.playlists.editPlaylist(
+            id,
+            { removeIndices: [index] },
+            { base: { playlistId: id, trackIds: base } },
+          ),
+        ),
+      );
+    },
+    async add(id, trackIds) {
+      const base = snapshots.get(id) ?? [];
+      if (queue?.isOffline() === true) {
+        await queue.queueEdit(id, { addTrackIds: trackIds }, base);
+        return queued();
+      }
+      return withApis(async (a) =>
+        fromEdit(await a.playlists.editPlaylist(id, { addSongIds: trackIds })),
+      );
+    },
+    delete: (id) =>
+      withApis(async (a) => {
+        if (queue?.isOffline() === true) return err({ kind: 'network' });
+        return fromEdit(await a.playlists.deletePlaylist(id));
+      }),
+    async resolveConflict(id, choice) {
+      if (queue === undefined) return err({ kind: 'unsupported', feature: 'playlist_conflicts' });
+      const resolved = await queue.resolve(id, choice);
+      return resolved.ok ? ok({ status: 'applied' }) : resolved;
+    },
+  };
+}
+
+export interface FavoritesOfflineQueue {
+  readonly isOffline: () => boolean;
+  record(target: 'track' | 'album' | 'artist', id: string, starred: boolean): Promise<void>;
+}
+
+export function createFavoritesPort(
+  source: ApiSource,
+  queue?: FavoritesOfflineQueue,
+): FavoritesPort {
+  return {
+    async starred(signal) {
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      const media = await apis.value.starred.getStarred(signal);
+      return media.ok
+        ? ok({ songs: media.value.songs, albums: media.value.albums, artists: media.value.artists })
+        : media;
+    },
+    async set(target, id, starred) {
+      if (queue?.isOffline() === true) {
+        await queue.record(target, id, starred);
+        return ok('queued');
+      }
+      const apis = await source.get();
+      if (!apis.ok) return apis;
+      const targets =
+        target === 'track'
+          ? { trackIds: [id] }
+          : target === 'album'
+            ? { albumIds: [id] }
+            : { artistIds: [id] };
+      const done = starred
+        ? await apis.value.starred.star(targets)
+        : await apis.value.starred.unstar(targets);
+      return done.ok ? ok('applied') : done;
+    },
+  };
+}

@@ -30,3 +30,8 @@ export * from './search/genre-page';
 export * from './downloads/ports';
 export * from './artist/album-page';
 export * from './artist/artist-page';
+export * from './library/ports';
+export * from './library/favorite-button';
+export * from './library/favorites-page';
+export * from './library/library-page';
+export * from './library/playlist-page';

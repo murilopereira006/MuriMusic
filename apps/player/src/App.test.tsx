@@ -2,6 +2,8 @@ import { createI18n } from '@murimusic/i18n';
 import {
   FakeCatalog,
   FakeDownloads,
+  FakeFavorites,
+  FakePlaylists,
   FakePlayer,
   FakePreferences,
   FakeSession,
@@ -28,6 +30,8 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
         offline: { downloadedAlbums: () => [], searchTracks: () => [] },
         player: new FakePlayer(),
         downloads: new FakeDownloads(),
+        playlists: new FakePlaylists(),
+        favorites: new FakeFavorites(),
       }}
     />,
   );
@@ -46,9 +50,14 @@ describe('App', () => {
   it('renders the shell for an active session and navigates to every destination', async () => {
     await renderApp();
     expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
-    for (const name of ['Buscar', 'Biblioteca', 'Configurações']) {
-      await userEvent.click(await screen.findByRole('link', { name }));
-      expect(await screen.findByRole('heading', { name })).toBeInTheDocument();
+    const destinations = [
+      ['Buscar', 'Buscar'],
+      ['Biblioteca', 'Sua biblioteca'],
+      ['Configurações', 'Configurações'],
+    ] as const;
+    for (const [link, heading] of destinations) {
+      await userEvent.click(await screen.findByRole('link', { name: link }));
+      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
     }
   });
 

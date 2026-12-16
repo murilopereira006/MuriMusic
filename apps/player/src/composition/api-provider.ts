@@ -2,6 +2,9 @@ import { err, ok, type AppError, type Result } from '@murimusic/core';
 import {
   BrowsingApi,
   HomeApi,
+  PlaylistApi,
+  ShareApi,
+  StarredApi,
   SearchApi,
   SubsonicClient,
   type HttpTransport,
@@ -16,6 +19,10 @@ export interface ApiSet {
   readonly capabilities: ServerCapabilities;
   readonly home: HomeApi;
   readonly browse: BrowsingApi;
+  readonly playlists: PlaylistApi;
+  readonly starred: StarredApi;
+  readonly shares: ShareApi;
+  readonly username: string;
   readonly search: SearchApi;
 }
 
@@ -78,6 +85,10 @@ export class ApiProvider {
       capabilities: state.capabilities,
       home: new HomeApi(client),
       browse: new BrowsingApi(client),
+      playlists: new PlaylistApi(client, state.profile.username),
+      starred: new StarredApi(client),
+      shares: new ShareApi(client, { canShare: state.capabilities.permissions.share }),
+      username: state.profile.username,
       search: new SearchApi(client),
     };
     this.cached = { key: state, apis };

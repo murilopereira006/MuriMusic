@@ -22,6 +22,7 @@ import { createI18n, detectLanguage, type I18nInstance } from '@murimusic/i18n';
 import { applyTheme, type AppServices, type ThemeMode } from '@murimusic/ui';
 import { AccountDownloads } from './account-downloads';
 import { DownloadsService } from './downloads-service';
+import { createFavoritesPort, createPlaylistsPort } from './library-adapters';
 import { createPreferences } from './preferences';
 import { createPlayerPort } from './player-adapter';
 import { createSessionPort } from './session-adapter';
@@ -152,6 +153,8 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       offline: downloads,
       player: createPlayerPort(controller),
       downloads,
+      playlists: createPlaylistsPort(apis),
+      favorites: createFavoritesPort(apis),
     },
     i18n,
     session,

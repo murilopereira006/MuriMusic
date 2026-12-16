@@ -5,6 +5,9 @@ import {
   type HomeApi,
   type SearchApi,
   type BrowsingApi,
+  PlaylistApi,
+  ShareApi,
+  StarredApi,
 } from '@murimusic/opensubsonic';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiSet } from './api-provider';
@@ -46,6 +49,10 @@ function apiSet(
     capabilities: {} as ApiSet['capabilities'],
     home: home as HomeApi,
     browse: browse as BrowsingApi,
+    playlists: new PlaylistApi(client, 'ana'),
+    starred: new StarredApi(client),
+    shares: new ShareApi(client, { canShare: false }),
+    username: 'ana',
     search: search as SearchApi,
   };
 }

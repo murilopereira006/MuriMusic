@@ -7,6 +7,7 @@ import {
   type AppError,
   type Genre,
   type Page,
+  type Playlist,
   type PlaybackState,
   type Repeat,
   type Result,
@@ -33,6 +34,15 @@ import {
   type DownloadsPort,
   type DownloadsView,
 } from './downloads/ports';
+import type {
+  ConflictChoice,
+  FavoriteTarget,
+  FavoritesPort,
+  PlaylistView,
+  PlaylistsPort,
+  StarredView,
+  WriteOutcome,
+} from './library/ports';
 import type { PlayerPort } from './player/ports';
 import {
   ServicesProvider,
@@ -197,6 +207,59 @@ export class FakePlayer implements PlayerPort {
 }
 
 export const EMPTY_DOWNLOADS = EMPTY_DOWNLOADS_VIEW;
+
+const APPLIED: Result<WriteOutcome, AppError> = ok({ status: 'applied' });
+
+export class FakePlaylists implements PlaylistsPort {
+  lists: Result<readonly Playlist[], AppError> = ok([]);
+  views = new Map<string, Result<PlaylistView, AppError>>();
+  /** Outcome returned by every write; tests change it to simulate offline, uncertain… */
+  outcome: Result<WriteOutcome, AppError> = APPLIED;
+  readonly calls: string[] = [];
+
+  list(): Promise<Result<readonly Playlist[], AppError>> {
+    return Promise.resolve(this.lists);
+  }
+  get(id: string): Promise<Result<PlaylistView, AppError>> {
+    return Promise.resolve(this.views.get(id) ?? err({ kind: 'not_found' }));
+  }
+  private write(call: string): Promise<Result<WriteOutcome, AppError>> {
+    this.calls.push(call);
+    return Promise.resolve(this.outcome);
+  }
+  create(name: string, trackIds: readonly string[]) {
+    return this.write(`create:${name}:${trackIds.join(',')}`);
+  }
+  rename(id: string, name: string) {
+    return this.write(`rename:${id}:${name}`);
+  }
+  removeAt(id: string, index: number) {
+    return this.write(`removeAt:${id}:${String(index)}`);
+  }
+  add(id: string, trackIds: readonly string[]) {
+    return this.write(`add:${id}:${trackIds.join(',')}`);
+  }
+  delete(id: string) {
+    return this.write(`delete:${id}`);
+  }
+  resolveConflict(id: string, choice: ConflictChoice) {
+    return this.write(`resolve:${id}:${choice}`);
+  }
+}
+
+export class FakeFavorites implements FavoritesPort {
+  starredResult: Result<StarredView, AppError> = ok({ songs: [], albums: [], artists: [] });
+  setResult: Result<'applied' | 'queued', AppError> = ok('applied');
+  readonly sets: { target: FavoriteTarget; id: string; starred: boolean }[] = [];
+
+  starred(): Promise<Result<StarredView, AppError>> {
+    return Promise.resolve(this.starredResult);
+  }
+  set(target: FavoriteTarget, id: string, starred: boolean) {
+    this.sets.push({ target, id, starred });
+    return Promise.resolve(this.setResult);
+  }
+}
 
 export class FakeDownloads implements DownloadsPort {
   readonly requests: { ref: CollectionRef; ids: string[] }[] = [];
@@ -365,6 +428,8 @@ export async function renderWithApp(ui: ReactElement, options: RenderOptions = {
     offline: { downloadedAlbums: () => [], searchTracks: () => [] },
     player: new FakePlayer(),
     downloads: new FakeDownloads(),
+    playlists: new FakePlaylists(),
+    favorites: new FakeFavorites(),
     ...options.services,
   };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

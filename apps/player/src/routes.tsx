@@ -1,9 +1,11 @@
-import { useT, type MessageKey } from '@murimusic/i18n';
 import {
   AlbumListPage,
   AlbumPage,
   ArtistPage,
   AppShell,
+  FavoritesPage,
+  LibraryPage,
+  PlaylistPage,
   GenrePage,
   HomePage,
   SearchPage,
@@ -11,15 +13,6 @@ import {
   SettingsPage,
 } from '@murimusic/ui';
 import type { RouteObject } from 'react-router';
-
-function PlaceholderPage({ titleKey }: { readonly titleKey: MessageKey }) {
-  const t = useT();
-  return (
-    <section className="p-4">
-      <h1 className="text-2xl font-bold">{t(titleKey)}</h1>
-    </section>
-  );
-}
 
 export const appRoutes: RouteObject[] = [
   {
@@ -35,7 +28,9 @@ export const appRoutes: RouteObject[] = [
       { path: '/genre/:name', element: <GenrePage /> },
       { path: '/album/:id', element: <AlbumPage /> },
       { path: '/artist/:id', element: <ArtistPage /> },
-      { path: '/library', element: <PlaceholderPage titleKey="nav.library" /> },
+      { path: '/library', element: <LibraryPage /> },
+      { path: '/favorites', element: <FavoritesPage /> },
+      { path: '/playlist/:id', element: <PlaylistPage /> },
       { path: '/settings', element: <SettingsPage /> },
     ],
   },

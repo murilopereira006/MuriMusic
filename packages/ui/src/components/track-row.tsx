@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Track } from '@murimusic/core';
 import { cn } from '../cn';
 import { formatDuration } from '../lib/format';
+import { FavoriteButton } from '../library/favorite-button';
 import { Cover } from './cover';
 
 export interface TrackRowProps {
@@ -47,6 +48,7 @@ export function TrackRow({ track, coverUrl, onPlay, current = false, actions }: 
       <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
         {formatDuration(track.durationMs)}
       </span>
+      <FavoriteButton target="track" id={track.id} title={track.title} />
       {actions}
     </div>
   );
