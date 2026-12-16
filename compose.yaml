@@ -25,5 +25,19 @@ services:
       HOME: /home/dev
       NAVIDROME_URL: ''
 
+  linux-builder:
+    <<: *common
+    profiles: [linux, ci]
+    build: { context: ., dockerfile: docker/linux/Dockerfile }
+    image: muri/linux-builder:dev
+    volumes:
+      - .:/work
+      - bun-cache:/cache/bun
+      - cargo-cache:/cache/cargo
+      - cargo-target:/cache/target
+      - ./dist-artifacts:/out
+
 volumes:
   bun-cache:
+  cargo-cache:
+  cargo-target:

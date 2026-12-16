@@ -5,7 +5,7 @@ Docker provides pinned toolchains without installing Rust or the WebKitGTK packa
 ## Linux desktop (AppImage + DEB) — BUILT
 
 ```bash
-docker build -f docker/linux-desktop.Dockerfile -t muri-linux-desktop:local .
+docker build -f docker/linux/Dockerfile -t muri-linux-desktop:local .
 mkdir -p dist-artifacts/linux
 docker run --rm -v "$PWD/dist-artifacts/linux:/out" muri-linux-desktop:local sh -c \
   'bun run build:desktop; rc=$?; cp -r apps/player/src-tauri/target/release/bundle /out/; cp apps/player/src-tauri/Cargo.lock /out/; exit $rc'
