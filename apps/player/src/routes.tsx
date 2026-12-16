@@ -1,0 +1,24 @@
+import { useT, type MessageKey } from '@murimusic/i18n';
+import { AppShell } from '@murimusic/ui';
+import type { RouteObject } from 'react-router';
+
+function PlaceholderPage({ titleKey }: { readonly titleKey: MessageKey }) {
+  const t = useT();
+  return (
+    <section className="p-4">
+      <h1 className="text-2xl font-bold">{t(titleKey)}</h1>
+    </section>
+  );
+}
+
+export const appRoutes: RouteObject[] = [
+  {
+    element: <AppShell />,
+    children: [
+      { path: '/', element: <PlaceholderPage titleKey="nav.home" /> },
+      { path: '/search', element: <PlaceholderPage titleKey="nav.search" /> },
+      { path: '/library', element: <PlaceholderPage titleKey="nav.library" /> },
+      { path: '/settings', element: <PlaceholderPage titleKey="nav.settings" /> },
+    ],
+  },
+];
