@@ -1,4 +1,4 @@
-import type { Album, AppError, Artist, Genre, Page, Result, Track } from '@murimusic/core';
+import type { Album, Lyrics, AppError, Artist, Genre, Page, Result, Track } from '@murimusic/core';
 
 export interface AlbumDetailView {
   readonly album: Album;
@@ -56,6 +56,8 @@ export interface CatalogPort {
   artistInfo(id: string, signal?: AbortSignal): Promise<Result<ArtistInfoView, AppError>>;
   /** Songs similar to `trackId` (radio). Empty when the server has no suggestions. */
   similarSongs(trackId: string, signal?: AbortSignal): Promise<Result<readonly Track[], AppError>>;
+  /** `null` means the server has no lyrics for this track (not an error). */
+  lyrics(track: Track, signal?: AbortSignal): Promise<Result<Lyrics | null, AppError>>;
   topSongs(artistName: string, signal?: AbortSignal): Promise<Result<readonly Track[], AppError>>;
   /** Short-lived authenticated artwork URL, valid in memory only; `undefined` without artwork. */
   coverUrl(coverArt: string | undefined, size: number): string | undefined;

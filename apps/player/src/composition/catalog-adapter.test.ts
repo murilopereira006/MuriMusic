@@ -5,6 +5,7 @@ import {
   type HomeApi,
   type SearchApi,
   type BrowsingApi,
+  LyricsApi,
   PlaylistApi,
   ShareApi,
   StarredApi,
@@ -49,6 +50,7 @@ function apiSet(
     capabilities: {} as ApiSet['capabilities'],
     home: home as HomeApi,
     browse: browse as BrowsingApi,
+    lyrics: new LyricsApi(client),
     playlists: new PlaylistApi(client, 'ana'),
     starred: new StarredApi(client),
     shares: new ShareApi(client, { canShare: false }),
@@ -131,5 +133,44 @@ describe('plainText', () => {
     expect(
       plainText('Banda <a href="https://x.test">Last.fm</a> &amp; amigos &quot;ok&quot;'),
     ).toBe('Banda Last.fm & amigos "ok"');
+  });
+});
+
+describe('lyrics', () => {
+  const track = { id: 't1', title: 'Alfa', artist: 'Ana' };
+  const stored = { synced: false, lang: 'por', lines: [{ text: 'baixada' }] };
+  const apisWith = (value: Awaited<ReturnType<LyricsApi['getLyrics']>>): ApiSet => {
+    const set = apiSet({});
+    return { ...set, lyrics: { getLyrics: () => Promise.resolve(value) } as unknown as LyricsApi };
+  };
+
+  it('uses stored lyrics without any request while offline', async () => {
+    const get = vi.fn(() => Promise.resolve(ok(apiSet({}))));
+    const port = createCatalogPort(
+      { get, peek: () => null, onChange: () => () => undefined },
+      { offlineLyrics: () => stored, isOffline: () => true },
+    );
+    expect(await port.lyrics(track)).toEqual(ok(stored));
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('reports no lyrics while offline when nothing was stored', async () => {
+    const port = createCatalogPort(source(ok(apiSet({}))).value, {
+      offlineLyrics: () => null,
+      isOffline: () => true,
+    });
+    expect(await port.lyrics(track)).toEqual(ok(null));
+  });
+
+  it('prefers the server and falls back to stored lyrics when it has none', async () => {
+    const fresh = { synced: true, lang: 'por', lines: [{ startMs: 0, text: 'nova' }] };
+    const online = createCatalogPort(source(ok(apisWith(ok(fresh)))).value, {
+      offlineLyrics: () => stored,
+    });
+    expect(await online.lyrics(track)).toEqual(ok(fresh));
+    const none = createCatalogPort(source(ok(apisWith(ok(null)))).value, {
+      offlineLyrics: () => stored,
+    });
+    expect(await none.lyrics(track)).toEqual(ok(stored));
   });
 });

@@ -196,4 +196,11 @@ export const en = {
   'track.queuedNext': 'It will play next.',
   'track.radioEmpty': 'The server has no suggestions for this song.',
   'track.noPlaylists': 'Create a playlist in your library first.',
+  'lyrics.title': 'Lyrics',
+  'lyrics.none': 'No lyrics available for this song.',
+  'lyrics.offlineMissing': 'The lyrics were not downloaded and you are offline.',
+  'lyrics.show': 'Show lyrics',
+  'lyrics.hide': 'Hide lyrics',
+  'lyrics.synced': 'Synchronized lyrics',
+  'lyrics.plain': 'Lyrics',
 } as const satisfies Record<keyof typeof ptBR, string>;

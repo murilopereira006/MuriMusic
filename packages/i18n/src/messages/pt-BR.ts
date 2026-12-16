@@ -196,4 +196,11 @@ export const ptBR = {
   'track.queuedNext': 'Será a próxima.',
   'track.radioEmpty': 'O servidor não tem sugestões para esta música.',
   'track.noPlaylists': 'Crie uma playlist na biblioteca primeiro.',
+  'lyrics.title': 'Letra',
+  'lyrics.none': 'Nenhuma letra disponível para esta música.',
+  'lyrics.offlineMissing': 'A letra não foi baixada e você está sem conexão.',
+  'lyrics.show': 'Mostrar letra',
+  'lyrics.hide': 'Ocultar letra',
+  'lyrics.synced': 'Letra sincronizada',
+  'lyrics.plain': 'Letra',
 } as const;

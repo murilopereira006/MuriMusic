@@ -11,7 +11,11 @@ import { AtomicJsonStore } from '@murimusic/storage';
 import { MemoryFileSystem } from '@murimusic/storage/testing';
 import { describe, expect, it } from 'vitest';
 import { silentMp3 } from '../../../../tests/fixtures/audio';
-import { DownloadsService, type DownloadsKeyValue } from './downloads-service';
+import {
+  DownloadsService,
+  type DownloadsKeyValue,
+  type DownloadsServiceDeps,
+} from './downloads-service';
 
 const SCOPE = { serverId: 'https://music.example.test', accountId: 'ana' };
 const mp3 = silentMp3({ bitrateKbps: 128, durationMs: 300 });
@@ -46,7 +50,13 @@ function memoryKv(): DownloadsKeyValue & { data: Map<string, string> } {
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 }
 
-async function setup(options: { download?: boolean; kv?: DownloadsKeyValue } = {}) {
+async function setup(
+  options: {
+    download?: boolean;
+    kv?: DownloadsKeyValue;
+    lyrics?: DownloadsServiceDeps['fetchLyrics'];
+  } = {},
+) {
   const client = new SubsonicClient({
     baseUrl: SCOPE.serverId,
     auth: { kind: 'apiKey', apiKey: 'k' },
@@ -65,6 +75,7 @@ async function setup(options: { download?: boolean; kv?: DownloadsKeyValue } = {
     prefs: options.kv ?? memoryKv(),
     playingTrackIds: () => new Set(),
     sleep: () => Promise.resolve(),
+    ...(options.lyrics === undefined ? {} : { fetchLyrics: options.lyrics }),
   });
   if (!created.ok) throw new Error('create failed');
   return { service: created.value, files, binary };
@@ -155,5 +166,18 @@ describe('DownloadsService', () => {
     await service.settled();
     await service.clearCache();
     expect(service.getView().usage.pinnedBytes).toBeGreaterThan(0);
+  });
+
+  it('stores lyrics with the download and ignores lyrics failures', async () => {
+    const lyrics = { synced: false, lang: 'por', lines: [{ text: 'Oi' }] };
+    const { service } = await setup({
+      lyrics: (track) =>
+        Promise.resolve(track.id === 'a' ? ok(lyrics) : err({ kind: 'server', status: 500 })),
+    });
+    const result = await service.download({ kind: 'album', id: 'al' }, tracks);
+    expect(result.ok).toBe(true);
+    await service.settled();
+    expect(service.lyricsOf('a')).toEqual(lyrics);
+    expect(service.lyricsOf('b')).toBeNull();
   });
 });

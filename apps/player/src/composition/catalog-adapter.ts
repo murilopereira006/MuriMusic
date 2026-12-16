@@ -1,4 +1,4 @@
-import { err, ok, type AppError, type Result } from '@murimusic/core';
+import { err, ok, type AppError, type Lyrics, type Result } from '@murimusic/core';
 import type { AlbumListKind, CatalogPort, HomeData } from '@murimusic/ui';
 import type { ApiSet } from './api-provider';
 
@@ -23,7 +23,13 @@ export function plainText(html: string): string {
 const COVER_CACHE_LIMIT = 500;
 
 /** Adapts the OpenSubsonic API classes to the catalog port consumed by the UI. */
-export function createCatalogPort(source: ApiSource): CatalogPort {
+export interface CatalogOptions {
+  /** Lyrics stored with downloads, used while offline. */
+  readonly offlineLyrics?: (trackId: string) => Lyrics | null;
+  readonly isOffline?: () => boolean;
+}
+
+export function createCatalogPort(source: ApiSource, options: CatalogOptions = {}): CatalogPort {
   // Authenticated artwork URLs carry a random salt: cache them so images are not refetched on
   // every render. Memory only, dropped on any account change.
   const covers = new Map<string, string>();
@@ -81,6 +87,18 @@ export function createCatalogPort(source: ApiSource): CatalogPort {
       if (!apis.ok) return apis;
       const info = await apis.value.home.getArtistInfo(id, signal);
       return info.ok ? ok({ ...info.value, biography: plainText(info.value.biography) }) : info;
+    },
+    async lyrics(track, signal) {
+      const stored = options.offlineLyrics?.(track.id) ?? null;
+      if (stored !== null && options.isOffline?.() === true) return ok(stored);
+      if (options.isOffline?.() === true) return ok(null);
+      const apis = await source.get();
+      if (!apis.ok) return stored === null ? apis : ok(stored);
+      const found = await apis.value.lyrics.getLyrics(
+        { songId: track.id, artist: track.artist, title: track.title },
+        signal,
+      );
+      return found.ok && found.value === null && stored !== null ? ok(stored) : found;
     },
     async similarSongs(trackId, signal) {
       const apis = await source.get();

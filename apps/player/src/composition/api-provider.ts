@@ -2,6 +2,7 @@ import { err, ok, type AppError, type Result } from '@murimusic/core';
 import {
   BrowsingApi,
   HomeApi,
+  LyricsApi,
   PlaylistApi,
   ShareApi,
   StarredApi,
@@ -19,6 +20,7 @@ export interface ApiSet {
   readonly capabilities: ServerCapabilities;
   readonly home: HomeApi;
   readonly browse: BrowsingApi;
+  readonly lyrics: LyricsApi;
   readonly playlists: PlaylistApi;
   readonly starred: StarredApi;
   readonly shares: ShareApi;
@@ -85,6 +87,7 @@ export class ApiProvider {
       capabilities: state.capabilities,
       home: new HomeApi(client),
       browse: new BrowsingApi(client),
+      lyrics: new LyricsApi(client),
       playlists: new PlaylistApi(client, state.profile.username),
       starred: new StarredApi(client),
       shares: new ShareApi(client, { canShare: state.capabilities.permissions.share }),

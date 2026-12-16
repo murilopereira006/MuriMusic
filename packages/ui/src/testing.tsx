@@ -6,6 +6,7 @@ import {
   type Quality,
   type AppError,
   type Genre,
+  type Lyrics,
   type Page,
   type Playlist,
   type PlaybackState,
@@ -362,6 +363,7 @@ export class FakeCatalog implements CatalogPort {
   artistResult: Result<ArtistDetailView, AppError> = err({ kind: 'not_found' });
   artistInfoResult: Result<ArtistInfoView, AppError> = ok({ biography: '', similarArtists: [] });
   topSongsResult: Result<readonly Track[], AppError> = ok([]);
+  lyricsResult: Result<Lyrics | null, AppError> = ok(null);
   similarResult: Result<readonly Track[], AppError> = ok([]);
   readonly similarCalls: string[] = [];
 
@@ -393,6 +395,9 @@ export class FakeCatalog implements CatalogPort {
   }
   artistInfo(): Promise<Result<ArtistInfoView, AppError>> {
     return Promise.resolve(this.artistInfoResult);
+  }
+  lyrics(): Promise<Result<Lyrics | null, AppError>> {
+    return Promise.resolve(this.lyricsResult);
   }
   similarSongs(trackId: string): Promise<Result<readonly Track[], AppError>> {
     this.similarCalls.push(trackId);

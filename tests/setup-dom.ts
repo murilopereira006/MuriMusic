@@ -19,3 +19,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 // jsdom has no layout: give elements a viewport so virtualized lists render rows.
 Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, value: 600 });
 Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, value: 800 });
+
+// jsdom does not implement scrolling.
+Object.defineProperty(Element.prototype, 'scrollIntoView', {
+  configurable: true,
+  writable: true,
+  value: () => undefined,
+});

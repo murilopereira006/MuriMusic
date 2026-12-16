@@ -8,6 +8,7 @@ import { Slider } from '../components/slider';
 import { formatDuration } from '../lib/format';
 import { FavoriteButton } from '../library/favorite-button';
 import { usePlayerView, useServices } from '../services';
+import { LyricsView } from '../lyrics/lyrics-view';
 import { currentEntry } from './current';
 import { TransportControls } from './transport-controls';
 
@@ -16,6 +17,7 @@ export function PlayerPage() {
   const { catalog, player } = useServices();
   const view = usePlayerView();
   const [dragging, setDragging] = useState<number | null>(null);
+  const [showLyrics, setShowLyrics] = useState(false);
   const entry = currentEntry(view);
 
   if (entry === null) {
@@ -91,6 +93,16 @@ export function PlayerPage() {
       </div>
 
       <TransportControls />
+      <Button
+        variant="secondary"
+        aria-expanded={showLyrics}
+        onClick={() => {
+          setShowLyrics((v) => !v);
+        }}
+      >
+        {t(showLyrics ? 'lyrics.hide' : 'lyrics.show')}
+      </Button>
+      {showLyrics ? <LyricsView track={track} /> : null}
       <Link
         to="/queue"
         className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-[var(--color-surface-2)]"

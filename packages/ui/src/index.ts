@@ -40,3 +40,5 @@ export * from './player/player-page';
 export * from './player/transport-controls';
 export * from './player/queue-page';
 export * from './library/track-actions';
+export * from './lyrics/lyrics-view';
+export * from './lyrics/active-line';

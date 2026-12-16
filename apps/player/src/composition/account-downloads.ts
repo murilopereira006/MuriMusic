@@ -1,4 +1,12 @@
-import { err, ok, type AppError, type Quality, type Result, type Track } from '@murimusic/core';
+import {
+  err,
+  ok,
+  type AppError,
+  type Lyrics,
+  type Quality,
+  type Result,
+  type Track,
+} from '@murimusic/core';
 import {
   EMPTY_DOWNLOADS_VIEW,
   type CollectionRef,
@@ -81,6 +89,9 @@ export class AccountDownloads implements DownloadsPort {
 
   downloadedAlbums() {
     return this.current?.downloadedAlbums() ?? [];
+  }
+  lyricsOf(trackId: string): Lyrics | null {
+    return this.current?.lyricsOf(trackId) ?? null;
   }
   searchTracks(query: string): Track[] {
     return this.current?.searchTracks(query) ?? [];

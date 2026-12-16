@@ -130,6 +130,8 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
         return current.status === 'active' && current.capabilities.permissions.download;
       },
       prefs: env.storage,
+      fetchLyrics: (track) =>
+        api.value.lyrics.getLyrics({ songId: track.id, artist: track.artist, title: track.title }),
       playingTrackIds: () => {
         const view = controller.getState();
         return new Set(
@@ -149,7 +151,13 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
     services: {
       session: createSessionPort(session),
       preferences,
-      catalog: createCatalogPort(apis),
+      catalog: createCatalogPort(apis, {
+        offlineLyrics: (id) => downloads.lyricsOf(id),
+        isOffline: () => {
+          const state = session.getState();
+          return state.status === 'active' && state.offline;
+        },
+      }),
       offline: downloads,
       player: createPlayerPort(controller),
       downloads,

@@ -4,6 +4,7 @@ import {
   DEFAULT_DOWNLOAD_QUALITY,
   type AccountScope,
   type AppError,
+  type Lyrics,
   type Quality,
   type Result,
   type Track,
@@ -47,6 +48,8 @@ export interface DownloadsServiceDeps {
   readonly canDownload: () => boolean;
   readonly prefs: DownloadsKeyValue;
   readonly playingTrackIds: () => ReadonlySet<string>;
+  /** Best effort: lyrics are stored next to the media so they work offline. */
+  readonly fetchLyrics?: (track: Track) => Promise<Result<Lyrics | null, AppError>>;
   readonly sleep?: (ms: number) => Promise<void>;
   readonly random?: () => number;
 }
@@ -166,7 +169,22 @@ export class DownloadsService implements DownloadsPort {
       this.quality,
     );
     this.refresh();
+    await this.storeLyrics(tracks);
     return ok(undefined);
+  }
+
+  lyricsOf(trackId: string): Lyrics | null {
+    return this.library.lyricsOf(trackId);
+  }
+
+  private async storeLyrics(tracks: readonly Track[]): Promise<void> {
+    const fetch = this.deps.fetchLyrics;
+    if (fetch === undefined) return;
+    for (const track of tracks) {
+      if (this.library.lyricsOf(track.id) !== null) continue;
+      const found = await fetch(track);
+      if (found.ok && found.value !== null) await this.library.setLyrics(track.id, found.value);
+    }
   }
 
   async remove(ref: CollectionRef): Promise<void> {
