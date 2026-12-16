@@ -1,0 +1,12 @@
+dist
+coverage
+node_modules
+bun.lock
+target
+build
+apps/player/android
+apps/player/ios
+apps/player/src-tauri/gen
+muri-music-planejamento
+README.md
+LICENSE
