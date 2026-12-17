@@ -25,6 +25,16 @@ describe('createPreferences', () => {
     expect(prefs.getView()).toEqual({ theme: 'dark', language: 'en' });
   });
 
+  it.each(['fr', 'es'] as const)('restores a stored %s language', (language) => {
+    const prefs = createPreferences({
+      storage: memory({ 'muri.language': language }),
+      detectedLanguage: 'en',
+      onTheme: vi.fn(),
+      onLanguage: vi.fn(),
+    });
+    expect(prefs.getView().language).toBe(language);
+  });
+
   it('restores stored choices and ignores invalid stored values', () => {
     const prefs = createPreferences({
       storage: memory({ 'muri.theme': 'dark', 'muri.language': 'klingon' }),

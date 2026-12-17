@@ -4,9 +4,11 @@ export type { I18nInstance };
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { en } from './messages/en';
+import { es } from './messages/es';
+import { fr } from './messages/fr';
 import { ptBR } from './messages/pt-BR';
 
-export const LANGUAGES = ['pt-BR', 'en'] as const;
+export const LANGUAGES = ['pt-BR', 'en', 'fr', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 type Keys = keyof typeof ptBR;
@@ -18,12 +20,14 @@ export type Translate = (
   vars?: Readonly<Record<string, string | number>>,
 ) => string;
 
-/** First supported language among the user's preferences; English otherwise. */
+/** First supported language among the user's preferences (pt, en, fr, es); English otherwise. */
 export function detectLanguage(preferences: readonly string[]): Language {
   for (const preference of preferences) {
     const code = preference.toLowerCase();
     if (code.startsWith('pt')) return 'pt-BR';
     if (code.startsWith('en')) return 'en';
+    if (code.startsWith('fr')) return 'fr';
+    if (code.startsWith('es')) return 'es';
   }
   return 'en';
 }
@@ -35,7 +39,12 @@ export async function createI18n(language: Language): Promise<I18nInstance> {
     fallbackLng: 'en',
     keySeparator: false,
     nsSeparator: false,
-    resources: { en: { translation: en }, 'pt-BR': { translation: ptBR } },
+    resources: {
+      en: { translation: en },
+      'pt-BR': { translation: ptBR },
+      fr: { translation: fr },
+      es: { translation: es },
+    },
     interpolation: { escapeValue: false },
     returnNull: false,
   });
@@ -59,5 +68,5 @@ export function useT(): Translate {
 
 export function useLanguage(): Language {
   const { i18n } = useTranslation();
-  return i18n.language === 'pt-BR' ? 'pt-BR' : 'en';
+  return LANGUAGES.find((language) => language === i18n.language) ?? 'en';
 }

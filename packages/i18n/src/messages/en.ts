@@ -82,6 +82,8 @@ export const en = {
   'settings.theme': 'Theme',
   'language.pt-BR': 'Português (Brasil)',
   'language.en': 'English',
+  'language.fr': 'Français',
+  'language.es': 'Español',
   'theme.system': 'Follow system',
   'theme.light': 'Light',
   'theme.dark': 'Dark',

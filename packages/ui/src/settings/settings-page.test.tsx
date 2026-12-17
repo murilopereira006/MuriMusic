@@ -56,4 +56,13 @@ describe('SettingsPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'English' }));
     expect(preferences.getView().language).toBe('en');
   });
+
+  it('offers French and Spanish in the language selector', async () => {
+    const preferences = new FakePreferences();
+    await renderWithApp(<SettingsPage />, { services: { preferences } });
+    await userEvent.click(screen.getByRole('radio', { name: 'Français' }));
+    expect(preferences.getView().language).toBe('fr');
+    await userEvent.click(screen.getByRole('radio', { name: 'Español' }));
+    expect(preferences.getView().language).toBe('es');
+  });
 });

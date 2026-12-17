@@ -82,6 +82,8 @@ export const ptBR = {
   'settings.theme': 'Tema',
   'language.pt-BR': 'Português (Brasil)',
   'language.en': 'English',
+  'language.fr': 'Français',
+  'language.es': 'Español',
   'theme.system': 'Seguir o sistema',
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
