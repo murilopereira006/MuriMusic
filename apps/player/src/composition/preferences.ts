@@ -28,7 +28,7 @@ function parseLanguage(value: string | null, fallback: Language): Language {
 
 export function createPreferences(options: PreferencesOptions): PreferencesPort {
   let view: PreferencesView = {
-    theme: parseThemeMode(options.storage.getItem(THEME_KEY)),
+    theme: parseThemeMode(options.storage.getItem(THEME_KEY) ?? 'dark'),
     language: parseLanguage(options.storage.getItem(LANGUAGE_KEY), options.detectedLanguage),
   };
   const listeners = new Set<() => void>();

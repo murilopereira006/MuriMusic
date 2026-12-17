@@ -54,7 +54,11 @@ export function HomePage() {
 
   if (home.isPending) {
     return (
-      <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-6 p-4">
+      <div
+        role="status"
+        aria-label={t('common.loading')}
+        className="discovery flex flex-col gap-6 p-4"
+      >
         <Skeleton className="h-8 w-48" />
         <div className="flex gap-3">
           {[0, 1, 2, 3].map((n) => (
@@ -80,8 +84,8 @@ export function HomePage() {
   const showDownloaded = (isOffline || allFailed) && downloaded.length > 0;
 
   return (
-    <div className="flex flex-col gap-8 p-4">
-      <h1 className="text-2xl font-bold">{t('home.title')}</h1>
+    <div className="discovery flex flex-col gap-6 p-4">
+      <h1 className="text-3xl font-bold">{t('home.title')}</h1>
       {isOffline ? (
         <p role="status" className="text-sm text-[var(--color-text-muted)]">
           {t('settings.offlineBadge')}
@@ -90,10 +94,10 @@ export function HomePage() {
 
       {showDownloaded ? (
         <Shelf titleId="shelf-downloaded">
-          <h2 id="shelf-downloaded" className="text-lg font-semibold">
+          <h2 id="shelf-downloaded" className="text-xl font-bold">
             {t('home.downloaded')}
           </h2>
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <div className="flex snap-x gap-2 overflow-x-auto p-1 pb-3">
             {downloaded.map((a) => (
               <AlbumCard
                 key={a.albumId}
@@ -113,7 +117,7 @@ export function HomePage() {
         return (
           <Shelf key={key} titleId={`shelf-${key}`}>
             <div className="flex items-baseline justify-between">
-              <h2 id={`shelf-${key}`} className="text-lg font-semibold">
+              <h2 id={`shelf-${key}`} className="text-xl font-bold">
                 {t(title)}
               </h2>
               {result.ok ? (
@@ -126,7 +130,7 @@ export function HomePage() {
               ) : null}
             </div>
             {result.ok ? (
-              <div className="flex gap-2 overflow-x-auto pb-2">
+              <div className="flex snap-x gap-2 overflow-x-auto p-1 pb-3">
                 {result.value.map((a: Album) => (
                   <AlbumCard
                     key={a.id}
@@ -146,7 +150,7 @@ export function HomePage() {
 
       {allEmpty ? (
         <div className="flex flex-col gap-1 py-8 text-center">
-          <p className="text-lg font-semibold">{t('home.empty')}</p>
+          <p className="text-xl font-bold">{t('home.empty')}</p>
           <p className="text-sm text-[var(--color-text-muted)]">{t('home.emptyHint')}</p>
         </div>
       ) : null}

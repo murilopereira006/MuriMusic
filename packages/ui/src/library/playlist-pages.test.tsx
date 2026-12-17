@@ -194,3 +194,13 @@ describe('PlaylistPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Sua conta não tem permissão');
   });
 });
+
+it('filters the playlist collection locally', async () => {
+  const playlists = new FakePlaylists();
+  playlists.lists = ok([pl('p1', 'Treino'), pl('p2', 'Estudo')]);
+  await renderWithApp(<LibraryPage />, { services: { playlists } });
+  await screen.findByText('Estudo');
+  await userEvent.type(screen.getByRole('searchbox'), 'tre');
+  expect(screen.queryByText('Estudo')).toBeNull();
+  expect(screen.getByText('Treino')).toBeInTheDocument();
+});

@@ -1,7 +1,7 @@
 import type { Track } from '@murimusic/core';
 import { useT } from '@murimusic/i18n';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ErrorState } from '../components/error-state';
 import { usePlayerView, useServices, useSession } from '../services';
 import { activeLineIndex } from './active-line';
@@ -16,6 +16,7 @@ export function LyricsView({ track }: { readonly track: Track }) {
   const { catalog, player } = useServices();
   const session = useSession();
   const view = usePlayerView();
+  const [following, setFollowing] = useState(true);
   const activeRef = useRef<HTMLButtonElement>(null);
   const query = useQuery({
     queryKey: ['lyrics', track.id],
@@ -26,11 +27,12 @@ export function LyricsView({ track }: { readonly track: Track }) {
   const active = lyrics?.synced === true ? activeLineIndex(lyrics.lines, view.positionMs) : -1;
 
   useEffect(() => {
+    if (!following) return;
     activeRef.current?.scrollIntoView({
       block: 'center',
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
-  }, [active]);
+  }, [active, following]);
 
   if (query.isPending) return <p role="status">{t('common.loading')}</p>;
   if (query.data?.ok !== true) {
@@ -62,10 +64,29 @@ export function LyricsView({ track }: { readonly track: Track }) {
 
   return (
     <div
+      onWheel={() => {
+        setFollowing(false);
+      }}
+      onTouchMove={() => {
+        setFollowing(false);
+      }}
+      onKeyDown={(e) => {
+        if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown'].includes(e.key)) setFollowing(false);
+      }}
       aria-label={t('lyrics.synced')}
       role="group"
       className="flex max-h-[50vh] flex-col gap-1 overflow-y-auto"
     >
+      {!following ? (
+        <button
+          className="sticky top-0 min-h-11 rounded-full bg-[var(--color-accent)] font-semibold text-[var(--color-on-accent)]"
+          onClick={() => {
+            setFollowing(true);
+          }}
+        >
+          {t('lyrics.follow')}
+        </button>
+      ) : null}
       {lyrics.lines.map((line, index) => {
         const current = index === active;
         const start = line.startMs;
@@ -81,8 +102,8 @@ export function LyricsView({ track }: { readonly track: Track }) {
             }}
             className={
               current
-                ? 'rounded-md px-2 py-1 text-left text-xl font-bold text-[var(--color-text)]'
-                : 'rounded-md px-2 py-1 text-left text-xl text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                ? 'rounded-md px-2 py-2 text-left text-xl font-bold text-[var(--color-text)]'
+                : 'rounded-md px-2 py-2 text-left text-xl text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
             }
           >
             {line.text}

@@ -28,6 +28,7 @@ enum Command {
     Play,
     Pause,
     Seek(u64),
+    Volume(u8),
     Stop,
     Shutdown,
 }
@@ -100,6 +101,9 @@ impl Drop for RodioOutput {
 }
 
 impl AudioOutput for RodioOutput {
+    fn set_volume(&mut self, percent: u8) -> bool {
+        self.tx.send(Command::Volume(percent)).is_ok()
+    }
     fn load(&mut self, source: &str, position_ms: u64, play: bool) {
         self.generation += 1;
         let _ = self.tx.send(Command::Load {
@@ -134,6 +138,7 @@ fn run(rx: mpsc::Receiver<Command>, loopback: Sender<Command>, on_event: impl Fn
     let mut stream: Option<OutputStream> = None;
     let mut handle = None;
     let mut active: Option<Active> = None;
+    let mut gain = 1.0;
     let mut generation = 0u64;
     let mut pending: Option<(u64, bool)> = None; // (position, play) for the fetch in flight
 
@@ -197,6 +202,7 @@ fn run(rx: mpsc::Receiver<Command>, loopback: Sender<Command>, on_event: impl Fn
                     continue;
                 };
                 sink.pause();
+                sink.set_volume(gain);
                 sink.append(decoder);
                 if position_ms > 0 {
                     let _ = sink.try_seek(Duration::from_millis(position_ms));
@@ -208,6 +214,12 @@ fn run(rx: mpsc::Receiver<Command>, loopback: Sender<Command>, on_event: impl Fn
                     sink,
                     ended_reported: false,
                 });
+            }
+            Ok(Command::Volume(percent)) => {
+                gain = f32::from(percent) / 100.0;
+                if let Some(a) = &active {
+                    a.sink.set_volume(gain);
+                }
             }
             Ok(Command::Play) => {
                 if let Some(a) = &active {

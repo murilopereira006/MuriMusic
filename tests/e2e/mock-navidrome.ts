@@ -17,11 +17,13 @@ interface PlaylistRecord {
   songIds: string[];
 }
 
+const initialPlaylists = (): PlaylistRecord[] => [
+  { id: 'pl-1', name: 'Favoritas do teste', owner: 'ana', songIds: ['song-1'] },
+];
+
 const state = {
   starredSongs: new Set<string>(),
-  playlists: [
-    { id: 'pl-1', name: 'Favoritas do teste', owner: 'ana', songIds: ['song-1'] },
-  ] as PlaylistRecord[],
+  playlists: initialPlaylists(),
   nextPlaylist: 2,
   permissions: { download: true, share: true },
 };
@@ -198,6 +200,8 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
       share: url.searchParams.get('share') !== '0',
     };
     state.starredSongs.clear();
+    state.playlists = initialPlaylists();
+    state.nextPlaylist = 2;
     send(res, 200, '{}', 'application/json');
     return;
   }

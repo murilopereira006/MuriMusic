@@ -1,6 +1,9 @@
+import { DownloadAction } from '../downloads/download-action';
+import { Cover } from '../components/cover';
+import { formatDuration } from '../lib/format';
 import { useT } from '@murimusic/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Play, Trash2, X } from 'lucide-react';
+import { Pencil, Play, Shuffle, Trash2, X } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button } from '../components/button';
@@ -83,34 +86,42 @@ export function PlaylistPage() {
 
   return (
     <article className="flex flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        {editing ? (
-          <form onSubmit={(e) => void save(e)} className="flex items-end gap-2">
-            <TextField
-              label={t('playlist.name')}
-              value={name}
-              maxLength={120}
-              onChange={(e) => {
-                setName(e.target.value);
-              }}
-              autoFocus
-            />
-            <Button type="submit">{t('playlist.save')}</Button>
-          </form>
-        ) : (
-          <h1 className="text-3xl font-bold">{playlist.name}</h1>
-        )}
-        <p className="text-sm text-[var(--color-text-muted)]">
-          {[
-            playlist.owner,
-            playlist.public === undefined
-              ? null
-              : t(playlist.public ? 'playlist.public' : 'playlist.private'),
-            t('tracks.count', { count: tracks.length }),
-          ]
-            .filter((part): part is string => part !== undefined && part !== null)
-            .join(' · ')}
-        </p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="w-44 shrink-0">
+          <Cover src={catalog.coverUrl(playlist.coverArt ?? tracks[0]?.coverArt, 400)} alt="" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          {editing ? (
+            <form onSubmit={(e) => void save(e)} className="flex items-end gap-2">
+              <TextField
+                label={t('playlist.name')}
+                value={name}
+                maxLength={120}
+                onChange={(e) => {
+                  setName(e.target.value);
+                }}
+                autoFocus
+              />
+              <Button type="submit">{t('playlist.save')}</Button>
+            </form>
+          ) : (
+            <h1 className="text-3xl font-bold">{playlist.name}</h1>
+          )}
+          <p className="text-sm text-[var(--color-text-muted)]">
+            {[
+              playlist.owner,
+              playlist.public === undefined
+                ? null
+                : t(playlist.public ? 'playlist.public' : 'playlist.private'),
+              t('tracks.count', { count: tracks.length }),
+              tracks.length > 0 && tracks.every((track) => track.durationMs !== undefined)
+                ? formatDuration(tracks.reduce((n, track) => n + (track.durationMs ?? 0), 0))
+                : null,
+            ]
+              .filter((part): part is string => part !== undefined && part !== null)
+              .join(' · ')}
+          </p>
+        </div>
       </header>
 
       {conflict ? (
@@ -160,6 +171,15 @@ export function PlaylistPage() {
           <Play aria-hidden="true" className="size-4" />
           {t('album.play')}
         </Button>
+        <Button
+          variant="secondary"
+          disabled={!tracks.length}
+          onClick={() => void player.setShuffle(true).then(() => player.playTracks(tracks, 0))}
+        >
+          <Shuffle size={16} aria-hidden="true" />
+          {t('album.shuffle')}
+        </Button>
+        <DownloadAction collection={{ kind: 'playlist', id }} tracks={tracks} />
         <ShareDialog ids={[id]} title={playlist.name} />
         {editable ? (
           <>

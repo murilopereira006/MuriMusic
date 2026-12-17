@@ -9,6 +9,7 @@ use std::collections::HashMap;
 /// What a platform output must be able to do. Implemented by the real rodio output and, in tests only,
 /// by a recorder.
 pub trait AudioOutput {
+    fn set_volume(&mut self, percent: u8) -> bool;
     /// Replaces whatever is loaded. `play` says whether it should start immediately.
     fn load(&mut self, source: &str, position_ms: u64, play: bool);
     fn play(&mut self);
@@ -61,6 +62,10 @@ impl<O: AudioOutput> Engine<O> {
         position_ms: u64,
     ) -> Result<(), QueueError> {
         self.run(|q| q.load(entries, start, position_ms))
+    }
+
+    pub fn set_volume(&mut self, percent: u8) -> bool {
+        percent <= 100 && self.output.set_volume(percent)
     }
 
     pub fn play(&mut self) {
@@ -233,6 +238,7 @@ mod tests {
 
     #[derive(Clone, Debug, PartialEq)]
     enum Call {
+        Volume(u8),
         Load(String, u64, bool),
         Play,
         Pause,
@@ -251,6 +257,10 @@ mod tests {
     }
 
     impl AudioOutput for Recorder {
+        fn set_volume(&mut self, percent: u8) -> bool {
+            self.0.borrow_mut().push(Call::Volume(percent));
+            true
+        }
         fn load(&mut self, source: &str, position_ms: u64, play: bool) {
             self.0
                 .borrow_mut()
@@ -277,6 +287,13 @@ mod tests {
         }
     }
 
+    #[test]
+    fn volume_reaches_output_without_restarting_track() {
+        let (mut engine, rec) = engine();
+        assert!(engine.set_volume(35));
+        assert!(!engine.set_volume(101));
+        assert_eq!(rec.take(), vec![Call::Volume(35)]);
+    }
     fn engine() -> (Engine<Recorder>, Recorder) {
         let rec = Recorder::default();
         let mut e = Engine::new(rec.clone(), 7);

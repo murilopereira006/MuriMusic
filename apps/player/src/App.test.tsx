@@ -47,9 +47,7 @@ async function renderApp(session = new FakeSession(activeView()), path = '/') {
 describe('App', () => {
   it('shows onboarding while signed out', async () => {
     await renderApp(new FakeSession());
-    expect(
-      await screen.findByRole('heading', { name: 'Conectar ao Navidrome' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Entre para ouvir' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
@@ -71,8 +69,6 @@ describe('App', () => {
     await renderApp(new FakeSession(activeView()), '/settings');
     await userEvent.click(await screen.findByRole('button', { name: 'Sair da conta' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sair' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Conectar ao Navidrome' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Entre para ouvir' })).toBeInTheDocument();
   });
 });

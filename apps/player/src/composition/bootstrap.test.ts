@@ -1,6 +1,6 @@
 import type { StorageLike } from '@murimusic/platform';
 import { ok } from '@murimusic/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { bootstrap, detectPlatform, type RuntimeEnvironment } from './bootstrap';
 
 function fakeStorage(initial: Record<string, string> = {}): StorageLike {
@@ -91,4 +91,58 @@ describe('detectPlatform', () => {
     expect(detectPlatform(true)).toBe('tauri');
     expect(detectPlatform(false)).toBe('web');
   });
+});
+
+it('opens sign-in without resolving a saved queue before the desktop account is ready', async () => {
+  const storage = fakeStorage({
+    'muri:player/player-state.json': JSON.stringify({
+      version: 1,
+      data: {
+        queue: [{ entryId: 'one', track: { id: 't1', title: 'Track', artist: 'Test' } }],
+        currentEntryId: 'one',
+        positionMs: 45,
+        shuffle: false,
+        repeat: 'off',
+      },
+    }),
+  });
+  const app = await bootstrap(
+    env({
+      platform: 'tauri',
+      storage,
+      tauriAudio: {
+        listen: () => Promise.resolve(() => undefined),
+        invoke: () => Promise.reject(new Error('unexpected native call before sign-in')),
+      },
+    }),
+  );
+  expect(app.services.session.getView().status).toBe('signed_out');
+  expect(app.services.player.getView().queue).toEqual([]);
+});
+
+it('restores a paused queue only inside the matching account', async () => {
+  const storage = fakeStorage();
+  const body = JSON.stringify({
+    'subsonic-response': { status: 'ok', version: '1.16.1', type: 'navidrome', openSubsonic: true },
+  });
+  const transport = { send: () => Promise.resolve(ok({ status: 200, headers: {}, body })) };
+  const login = async (username: string) => {
+    const app = await bootstrap(env({ storage, transport }));
+    const result = await app.session.login({
+      baseUrl: 'https://music.example.test',
+      credentials: { kind: 'password', username, password: 'fixture' },
+    });
+    expect(result.ok).toBe(true);
+    return app.services.player;
+  };
+  const player = await login('ana');
+  await player.playTracks([{ id: 't', artist: 'Artist', title: 'Title' }], 0);
+  await player.toggle();
+  const other = await login('bia');
+  expect(other.getView().queue).toHaveLength(0);
+  const resumed = await login('ana');
+  await vi.waitFor(() => {
+    expect(resumed.getView().queue).toHaveLength(1);
+  });
+  expect(resumed.getView().status).toBe('paused');
 });

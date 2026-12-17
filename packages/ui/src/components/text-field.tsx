@@ -28,7 +28,7 @@ export function TextField({ label, hint, error, className, ...props }: TextField
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={describedBy}
         className={cn(
-          'min-h-11 rounded-md border border-[var(--color-surface-3)] bg-[var(--color-surface-1)] px-3 text-base text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:opacity-50',
+          'min-h-11 min-w-0 rounded-md border border-[var(--control-edge)] bg-[var(--color-surface-1)] px-3 text-base text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:opacity-50',
           error !== undefined && 'border-[var(--color-danger)]',
           className,
         )}

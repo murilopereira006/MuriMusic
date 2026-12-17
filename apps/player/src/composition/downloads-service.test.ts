@@ -181,3 +181,14 @@ describe('DownloadsService', () => {
     expect(service.lyricsOf('b')).toBeNull();
   });
 });
+
+it('resolves only complete local audio and rejects corrupted copies', async () => {
+  const { service, files } = await setup();
+  await service.download({ kind: 'album', id: 'al' }, tracks);
+  await service.settled();
+  const path = await service.localPath('a');
+  expect(path).toMatch(/^media\/.*\.mp3$/);
+  if (!path) throw new Error('missing path');
+  files.files.set(path, new Uint8Array(mp3.length));
+  expect(await service.localPath('a')).toBeNull();
+});

@@ -1,3 +1,6 @@
+import { Brand } from '../components/brand';
+import { Eye, EyeOff } from 'lucide-react';
+import { IconButton } from '../components/icon-button';
 import { useT } from '@murimusic/i18n';
 import { useState, type SyntheticEvent } from 'react';
 import { Button } from '../components/button';
@@ -20,6 +23,7 @@ export function OnboardingPage({ reauth }: OnboardingPageProps) {
   const [serverUrl, setServerUrl] = useState(reauth?.serverUrl ?? '');
   const [username, setUsername] = useState(reauth?.username ?? '');
   const [password, setPassword] = useState('');
+  const [visible, setVisible] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [allowHttp, setAllowHttp] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -54,6 +58,7 @@ export function OnboardingPage({ reauth }: OnboardingPageProps) {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-6 pt-[calc(1.5rem+var(--safe-top))]">
+      <Brand />
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">
           {reauth === undefined ? t('onboarding.title') : t('onboarding.reauthTitle')}
@@ -98,16 +103,24 @@ export function OnboardingPage({ reauth }: OnboardingPageProps) {
             {t('onboarding.allowHttp')}
           </label>
         ) : null}
-        <RadioGroup
-          legend={t('onboarding.method')}
-          value={method}
-          disabled={pending}
-          onValueChange={setMethod}
-          options={[
-            { value: 'password', label: t('onboarding.authPassword') },
-            { value: 'apiKey', label: t('onboarding.authApiKey') },
-          ]}
-        />
+        <details>
+          <summary className="cursor-pointer py-2 text-sm font-medium">
+            {t('onboarding.method')}
+          </summary>
+          <RadioGroup
+            legend={t('onboarding.method')}
+            value={method}
+            disabled={pending}
+            onValueChange={(next) => {
+              setVisible(false);
+              setMethod(next);
+            }}
+            options={[
+              { value: 'password', label: t('onboarding.authPassword') },
+              { value: 'apiKey', label: t('onboarding.authApiKey') },
+            ]}
+          />
+        </details>
         {method === 'password' ? (
           <>
             <TextField
@@ -122,17 +135,35 @@ export function OnboardingPage({ reauth }: OnboardingPageProps) {
                 setUsername(event.target.value);
               }}
             />
-            <TextField
-              label={t('onboarding.password')}
-              error={fieldError(missing.password)}
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              disabled={pending}
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-            />
+            <div className="relative">
+              <TextField
+                label={t('onboarding.password')}
+                error={fieldError(missing.password)}
+                type={visible ? 'text' : 'password'}
+                className="pr-12"
+                autoComplete="current-password"
+                value={password}
+                disabled={pending}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+              />
+              <IconButton
+                className="absolute top-6 right-0"
+                disabled={pending}
+                label={t(visible ? 'auth.hide' : 'auth.show')}
+                icon={
+                  visible ? (
+                    <EyeOff size={20} aria-hidden="true" />
+                  ) : (
+                    <Eye size={20} aria-hidden="true" />
+                  )
+                }
+                onClick={() => {
+                  setVisible(!visible);
+                }}
+              />
+            </div>
           </>
         ) : (
           <TextField

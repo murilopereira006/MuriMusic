@@ -139,3 +139,12 @@ describe('SearchPage', () => {
     expect(catalog.searchCalls).toEqual([]);
   });
 });
+
+it('clears a search and returns focus to the field', async () => {
+  await renderWithApp(<SearchPage />);
+  const input = screen.getByRole('searchbox');
+  await userEvent.type(input, 'Aurora');
+  await userEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
+  expect(input).toHaveValue('');
+  expect(input).toHaveFocus();
+});

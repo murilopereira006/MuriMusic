@@ -1,18 +1,25 @@
 @import 'tailwindcss';
+@source "./**/*.tsx";
 
 /* Muri Music design tokens. Dark is the default; `data-theme` switches without re-rendering. */
 :root,
 :root[data-theme='dark'] {
-  --color-bg: #0c0c12;
-  --color-surface-1: #14141c;
-  --color-surface-2: #1d1d28;
-  --color-surface-3: #2a2a38;
-  --color-text: #f4f4f8;
-  --color-text-muted: #a3a3b8;
-  --color-accent: #8f7bff;
-  --color-on-accent: #0c0c12;
-  --color-danger: #e5484d;
-  --color-focus: #c9c0ff;
+  --color-bg: #080808;
+  --color-surface-1: #121212;
+  --color-surface-2: #1c1c1c;
+  --color-surface-3: #303030;
+  --color-text: #f5f5f5;
+  --color-text-muted: #a7a7a7;
+  --color-accent: #1ed760;
+  --color-on-accent: #080808;
+  --color-danger: #ff8080;
+  --color-focus: #f2631f;
+  --brand: #f2631f;
+  --control-edge: #858585;
+  --hover: #252525;
+  --accent-hover: #32e875;
+  --destructive: #b91c1c;
+  --warning: #f59e0b;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -25,12 +32,15 @@
   --color-surface-1: #f1f1f8;
   --color-surface-2: #e7e7f1;
   --color-surface-3: #d6d6e4;
-  --color-text: #14141c;
+  --color-text: #121212;
   --color-text-muted: #55556b;
-  --color-accent: #5b3df5;
+  --color-accent: #006935;
   --color-on-accent: #ffffff;
-  --color-danger: #c62d33;
-  --color-focus: #2f1fc2;
+  --color-danger: #991b1b;
+  --color-focus: #a33400;
+  --control-edge: #666;
+  --hover: #e1e1e1;
+  --accent-hover: #00572c;
 }
 
 html,
@@ -52,5 +62,231 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+:root {
+  --unit: 0.25rem;
+  --panel-radius: 0.75rem;
+  --duration-press: 120ms;
+  --duration-enter: 180ms;
+  --elevation: 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+h1,
+h2 {
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+h1 {
+  line-height: 1.15;
+}
+h2 {
+  line-height: 1.3;
+}
+[role='dialog'] {
+  box-shadow: var(--elevation);
+  max-height: 90dvh;
+  overflow: auto;
+}
+
+:where(button, a, input, [role='slider'], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+button:enabled,
+[role='slider'] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button,
+a {
+  transition:
+    background-color var(--duration-enter),
+    transform var(--duration-press);
+}
+button:enabled:active {
+  transform: scale(0.97);
+}
+[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 48rem) {
+  .workspace {
+    grid-template-columns: var(--rail, var(--preferred)) minmax(0, 1fr);
+  }
+}
+@media (min-width: 48rem) {
+  .workspace nav a:hover {
+    background: var(--hover);
+  }
+  .workspace nav a[href$='/settings'] {
+    order: 4;
+  }
+  .workspace nav a[href$='/downloads'] {
+    margin-top: 1rem;
+  }
+  .workspace[data-compact='true'] {
+    --rail: 5rem;
+  }
+  [data-compact='true'] nav :is(a span, .brand) {
+    display: none;
+  }
+  [data-compact='true'] nav :is(a, div) {
+    justify-content: center;
+  }
+}
+@media (48rem <= width < 64rem) {
+  .workspace:not([data-compact='true']) {
+    --rail: 13rem;
+  }
+}
+.workspace main {
+  scrollbar-gutter: stable;
+}
+.workspace nav a {
+  min-width: 0;
+}
+.workspace nav a span {
+  overflow-wrap: anywhere;
+}
+.workspace main :is(article, section, header, ul, li) {
+  min-width: 0;
+}
+.workspace main p {
+  overflow-wrap: anywhere;
+}
+@media (width < 48rem) {
+  .transport > div:nth-child(2) button:is(:first-child, :nth-child(2), :last-child) {
+    display: none;
+  }
+  .transport > div:nth-child(2) > div {
+    gap: 0;
+  }
+  .transport {
+    gap: 0;
+    padding-inline: 8px;
+  }
+}
+.grid > .album-card {
+  width: 100%;
+}
+.album-card img {
+  object-fit: cover;
+}
+
+@media (width < 48rem) {
+  .workspace nav {
+    padding-inline: var(--safe-left) var(--safe-right);
+  }
+  .workspace nav a {
+    padding: 0.25rem 0;
+    font-size: clamp(0.6875rem, 2.9vw, 0.8125rem);
+  }
+  .workspace nav svg {
+    width: 1.375rem;
+  }
+  .workspace nav a[aria-current] svg {
+    stroke-width: 2.75;
+  }
+}
+@media (width < 48rem) {
+  .transport {
+    margin: 4px max(4px, var(--safe-right)) 4px max(4px, var(--safe-left));
+    background: var(--color-surface-2);
+    border-radius: var(--panel-radius);
+  }
+  .transport > div[aria-hidden] {
+    top: auto;
+    bottom: 0;
+    left: 8px;
+    right: 8px;
+  }
+}
+@media (width < 48rem) {
+  .workspace[data-playing='true'] nav {
+    display: none;
+  }
+  .now-playing {
+    padding-bottom: calc(1rem + var(--safe-bottom));
+  }
+}
+@media (orientation: landscape) and (height < 32rem) {
+  .now-playing {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+  .now-playing > div:first-child {
+    grid-row: span 4;
+  }
+  .now-playing > :not(:first-child) {
+    grid-column: 2;
+  }
+}
+
+/* Small catalogs can fit more than one shelf across. Keep long shelves scrollable. */
+.discovery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+.discovery > :not([role='region']),
+.discovery > [role='region']:has(.album-card:nth-child(4)) {
+  grid-column: 1/-1;
+}
+.discovery > [role='region'] {
+  min-width: 0;
+}
+.discovery .album-card {
+  max-width: 48%;
+}
+.discovery [id^='shelf-'] {
+  padding-left: 0.5rem;
+}
+.discovery a:not(.album-card) {
+  padding: 0.5rem;
+}
+@media (min-width: 64rem) {
+  .discovery > [role='region']:has(.album-card:nth-child(3)) {
+    grid-column: 1/-1;
+  }
+}
+
+.workspace nav > section {
+  flex: 1;
+}
+.workspace nav > section a {
+  min-height: 2.75rem;
+}
+.workspace nav > section svg {
+  flex-shrink: 0;
+}
+.workspace[data-compact='true'] nav a[href$='/settings'] {
+  margin-top: auto;
+}
+@media (min-width: 48rem) {
+  .workspace nav .brand {
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+  .transport {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, min(42%, 42rem)) minmax(0, 1fr);
+  }
+  .transport > div:nth-child(3) a {
+    flex-shrink: 0;
+  }
+}
+@media (pointer: coarse) {
+  [data-radix-collection-item][role='slider'] {
+    min-width: 1rem;
+    min-height: 1rem;
   }
 }

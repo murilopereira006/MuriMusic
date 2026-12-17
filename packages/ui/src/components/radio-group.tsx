@@ -29,7 +29,7 @@ export function RadioGroup<V extends string>({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-surface-2)] px-4 text-sm has-[:checked]:bg-[var(--color-accent)] has-[:checked]:text-[var(--color-on-accent)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-focus)]"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-surface-2)] px-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-[var(--color-accent)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-focus)]"
           >
             <input
               type="radio"
@@ -39,7 +39,7 @@ export function RadioGroup<V extends string>({
               onChange={() => {
                 onValueChange(option.value);
               }}
-              className="sr-only"
+              className="size-4 accent-[var(--color-bg)]"
             />
             {option.label}
           </label>

@@ -23,6 +23,7 @@ export interface CollectionProgressView {
 }
 
 export interface DownloadsView {
+  readonly tracks?: readonly Track[];
   readonly quality: Quality;
   readonly wifiOnly: boolean;
   readonly jobs: readonly DownloadJobView[];

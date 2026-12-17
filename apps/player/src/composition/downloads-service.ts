@@ -227,6 +227,24 @@ export class DownloadsService implements DownloadsPort {
   retry = (jobId: string): Promise<void> => this.scheduler.retry(jobId);
   cancel = (jobId: string): Promise<void> => this.scheduler.cancel(jobId);
 
+  async localPath(id: string): Promise<string | null> {
+    const qualities: Quality[] = [this.quality, 'high', 'normal', 'economical'];
+    for (const quality of new Set(qualities)) {
+      const artifact = this.manifest.find(id, quality);
+      if (!artifact) continue;
+      const path = this.deps.dir + '/' + artifact.fileName;
+      try {
+        if (
+          (await this.deps.files.size(path)) === artifact.sizeBytes &&
+          (await this.deps.files.checksum(path)) === artifact.checksum
+        )
+          return path;
+      } catch {
+        continue;
+      }
+    }
+    return null;
+  }
   downloadedAlbums() {
     return this.library.albums(this.manifest);
   }
@@ -243,12 +261,14 @@ export class DownloadsService implements DownloadsPort {
   }
 
   private compute(): DownloadsView {
-    const titles = new Map(this.library.tracks(this.manifest).map((t) => [t.id, t.title]));
+    const tracks = this.library.tracks(this.manifest);
+    const titles = new Map(tracks.map((t) => [t.id, t.title]));
     const collections: Record<string, CollectionProgressView> = {};
     for (const key of this.manifest.referenceKeys()) {
       collections[key] = this.collections.progress(key, this.quality);
     }
     return {
+      tracks,
       quality: this.quality,
       wifiOnly: this.wifiOnly,
       jobs: this.scheduler.jobs().map((job) => ({

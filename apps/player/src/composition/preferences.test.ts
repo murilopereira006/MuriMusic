@@ -15,14 +15,14 @@ function memory(
 }
 
 describe('createPreferences', () => {
-  it('defaults to following the system theme and the detected language', () => {
+  it('defaults to the dark theme and the detected language', () => {
     const prefs = createPreferences({
       storage: memory(),
       detectedLanguage: 'en',
       onTheme: vi.fn(),
       onLanguage: vi.fn(),
     });
-    expect(prefs.getView()).toEqual({ theme: 'system', language: 'en' });
+    expect(prefs.getView()).toEqual({ theme: 'dark', language: 'en' });
   });
 
   it('restores stored choices and ignores invalid stored values', () => {

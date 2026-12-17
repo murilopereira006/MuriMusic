@@ -17,7 +17,8 @@ export function IconButton({ label, icon, pressed, className, type, ...props }: 
       title={label}
       {...(pressed === undefined ? {} : { 'aria-pressed': pressed })}
       className={cn(
-        'inline-flex size-11 items-center justify-center rounded-full text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-2)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] disabled:opacity-40',
+        'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-2)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] disabled:opacity-40',
+        pressed === true && 'ring-1 ring-inset ring-current',
         pressed === true && 'text-[var(--color-accent)]',
         className,
       )}

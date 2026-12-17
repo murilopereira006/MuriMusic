@@ -19,12 +19,12 @@ export function SettingsPage() {
   const [keepDownloads, setKeepDownloads] = useState(true);
 
   return (
-    <section className="flex flex-col gap-8 p-4">
+    <section className="flex max-w-3xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
 
       <Link
         to="/downloads"
-        className="flex min-h-11 items-center rounded-lg bg-[var(--color-surface-1)] px-4 font-semibold hover:bg-[var(--color-surface-2)]"
+        className="flex min-h-11 items-center rounded-lg bg-[var(--color-surface-2)] px-4 font-semibold hover:bg-[var(--hover)]"
       >
         {t('downloads.open')}
       </Link>
@@ -34,9 +34,9 @@ export function SettingsPage() {
           <h2 id="account-heading" className="text-lg font-semibold">
             {t('settings.account')}
           </h2>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
             <dt className="text-[var(--color-text-muted)]">{t('settings.user')}</dt>
-            <dd>{view.username}</dd>
+            <dd className="break-all">{view.username}</dd>
             <dt className="text-[var(--color-text-muted)]">{t('settings.server')}</dt>
             <dd className="break-all">{view.serverUrl}</dd>
           </dl>

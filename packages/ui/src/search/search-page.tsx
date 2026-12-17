@@ -1,7 +1,9 @@
+import { X, Search } from 'lucide-react';
+import { IconButton } from '../components/icon-button';
 import type { Album, Artist, Track } from '@murimusic/core';
 import { useT } from '@murimusic/i18n';
-import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AlbumCard } from '../components/album-card';
 import { ErrorState } from '../components/error-state';
@@ -38,8 +40,21 @@ export function SearchPage() {
   const session = useSession();
   const offlineMode = session.status === 'active' && session.offline;
   const [text, setText] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  const client = useQueryClient();
+  const historyKey = [
+    'search-history',
+    session.status === 'active' ? session.username : null,
+    session.status === 'active' ? session.serverUrl : null,
+  ];
+  const recent = useQuery<string[]>({
+    queryKey: historyKey,
+    initialData: [],
+    queryFn: () => [],
+    enabled: false,
+  });
   const query = useDebouncedValue(text.trim(), DEBOUNCE_MS);
-  const searchable = Array.from(query).length >= MIN_QUERY;
+  const searchable = text.trim() === query && Array.from(query).length >= MIN_QUERY;
 
   const remote = useQuery({
     queryKey: ['search', query],
@@ -138,18 +153,67 @@ export function SearchPage() {
           {t('search.offlineNote')}
         </p>
       ) : null}
-      <input
-        type="search"
-        aria-label={t('search.label')}
-        placeholder={t('search.placeholder')}
-        value={text}
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        className="min-h-11 rounded-full border border-[var(--color-surface-3)] bg-[var(--color-surface-1)] px-4 text-base focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
-      />
+      <div className="relative flex max-w-2xl items-center">
+        <Search className="absolute left-4" size={20} aria-hidden="true" />
+        <input
+          type="search"
+          ref={field}
+          onKeyDown={(event) => {
+            const term = text.trim();
+            if (
+              event.key === 'Enter' &&
+              !event.nativeEvent.isComposing &&
+              term.length >= MIN_QUERY
+            ) {
+              client.setQueryData(
+                historyKey,
+                [term, ...recent.data.filter((item) => item !== term)].slice(0, 6),
+              );
+            }
+          }}
+          aria-label={t('search.label')}
+          placeholder={t('search.placeholder')}
+          value={text}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
+          className="min-h-12 min-w-0 flex-1 rounded-full border border-[var(--control-edge)] bg-[var(--color-surface-2)] px-12 text-base focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+        />
+        {text ? (
+          <IconButton
+            className="absolute right-1"
+            label={t('search.clear')}
+            icon={<X aria-hidden="true" />}
+            onClick={() => {
+              setText('');
+              field.current?.focus();
+            }}
+          />
+        ) : null}
+      </div>
+      {!text && recent.data.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {recent.data.map((term) => (
+            <button
+              key={term}
+              className="min-h-11 max-w-full truncate rounded-full bg-[var(--color-surface-2)] px-4"
+              onClick={() => {
+                setText(term);
+                field.current?.focus();
+              }}
+            >
+              {term}
+            </button>
+          ))}
+          <IconButton
+            label={t('search.clear')}
+            icon={<X aria-hidden="true" />}
+            onClick={() => client.setQueryData(historyKey, [])}
+          />
+        </div>
+      ) : null}
       {body}
     </section>
   );

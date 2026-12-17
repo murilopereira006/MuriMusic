@@ -57,6 +57,7 @@ export interface AppServices {
   readonly catalog: CatalogPort;
   readonly offline: OfflineCatalogPort;
   readonly player: PlayerPort;
+  readonly volume?: { readonly level: number; set(percent: number): Promise<boolean> };
   readonly downloads: DownloadsPort;
   readonly playlists: PlaylistsPort;
   readonly favorites: FavoritesPort;

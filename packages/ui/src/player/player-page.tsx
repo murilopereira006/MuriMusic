@@ -1,11 +1,10 @@
 import { useT } from '@murimusic/i18n';
 import { ListMusic } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Button } from '../components/button';
 import { Cover } from '../components/cover';
-import { Slider } from '../components/slider';
-import { formatDuration } from '../lib/format';
+import { SeekBar } from './seek-bar';
 import { FavoriteButton } from '../library/favorite-button';
 import { usePlayerView, useServices } from '../services';
 import { LyricsView } from '../lyrics/lyrics-view';
@@ -16,8 +15,8 @@ export function PlayerPage() {
   const t = useT();
   const { catalog, player } = useServices();
   const view = usePlayerView();
-  const [dragging, setDragging] = useState<number | null>(null);
-  const [showLyrics, setShowLyrics] = useState(false);
+  const [params] = useSearchParams();
+  const [showLyrics, setShowLyrics] = useState(params.has('lyrics'));
   const entry = currentEntry(view);
 
   if (entry === null) {
@@ -29,13 +28,11 @@ export function PlayerPage() {
     );
   }
   const { track } = entry;
-  const durationMs = view.durationMs ?? track.durationMs ?? 0;
-  const positionMs = dragging ?? view.positionMs;
   const loading = view.status === 'buffering' || view.status === 'loading';
 
   return (
-    <article className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <div className="mx-auto w-full max-w-sm">
+    <article className="now-playing mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <div className="mx-auto w-full max-w-[min(42dvh,24rem)]">
         <Cover src={catalog.coverUrl(track.coverArt, 800)} alt={track.album ?? track.title} />
       </div>
       <header className="flex items-center gap-2">
@@ -72,26 +69,7 @@ export function PlayerPage() {
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-1">
-        <Slider
-          label={t('player.seek')}
-          value={Math.floor(positionMs / 1000)}
-          max={Math.floor(durationMs / 1000)}
-          disabled={durationMs === 0}
-          onValueChange={(seconds) => {
-            setDragging(seconds * 1000);
-          }}
-          onValueCommit={(seconds) => {
-            setDragging(null);
-            void player.seek(seconds * 1000);
-          }}
-        />
-        <div className="flex justify-between text-xs tabular-nums text-[var(--color-text-muted)]">
-          <span>{formatDuration(positionMs)}</span>
-          <span>{formatDuration(durationMs)}</span>
-        </div>
-      </div>
-
+      <SeekBar key={entry.entryId} />
       <TransportControls />
       <Button
         variant="secondary"
@@ -102,7 +80,7 @@ export function PlayerPage() {
       >
         {t(showLyrics ? 'lyrics.hide' : 'lyrics.show')}
       </Button>
-      {showLyrics ? <LyricsView track={track} /> : null}
+      {showLyrics ? <LyricsView key={track.id} track={track} /> : null}
       <Link
         to="/queue"
         className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-[var(--color-surface-2)]"

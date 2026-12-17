@@ -1,8 +1,10 @@
+import { Cover } from '../components/cover';
+import { ArtistCard } from '../components/artist-card';
 import { useT } from '@murimusic/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import type { Album } from '@murimusic/core';
 import { AlbumCard } from '../components/album-card';
 import { Button } from '../components/button';
@@ -64,7 +66,12 @@ export function ArtistPage() {
 
   return (
     <article className="flex flex-col gap-8 p-4">
-      <h1 className="text-3xl font-bold">{artist.name}</h1>
+      <header className="flex flex-wrap items-center gap-6">
+        <div className="w-40">
+          <Cover src={catalog.coverUrl(artist.coverArt, 400)} alt="" className="rounded-full" />
+        </div>
+        <h1 className="text-3xl font-bold">{artist.name}</h1>
+      </header>
 
       {topSongs.length > 0 ? (
         <section role="region" aria-labelledby="top" className="flex flex-col gap-2">
@@ -137,12 +144,7 @@ export function ArtistPage() {
           <ul className="flex flex-wrap gap-2">
             {similar.map((other) => (
               <li key={other.id}>
-                <Link
-                  to={`/artist/${encodeURIComponent(other.id)}`}
-                  className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-surface-2)] px-4 text-sm hover:bg-[var(--color-surface-3)]"
-                >
-                  {other.name}
-                </Link>
+                <ArtistCard artist={other} />
               </li>
             ))}
           </ul>

@@ -24,7 +24,7 @@ export function QueuePage() {
       <li
         key={entry.entryId}
         aria-current={isCurrent ? 'true' : undefined}
-        className="flex min-h-14 items-center gap-2 rounded-md px-2 hover:bg-[var(--color-surface-1)]"
+        className="flex min-h-14 items-center gap-2 rounded-md px-2 aria-current:bg-[var(--color-surface-2)] hover:bg-[var(--hover)]"
       >
         <button
           type="button"
@@ -74,9 +74,9 @@ export function QueuePage() {
   }
 
   const current = currentIndex >= 0 ? view.queue[currentIndex] : undefined;
-  const upcoming = view.queue
-    .map((entry, index) => ({ entry, index }))
-    .filter(({ index }) => index !== currentIndex);
+  const indexed = view.queue.map((entry, index) => ({ entry, index }));
+  const upcoming = indexed.slice(currentIndex + 1);
+  const previous = indexed.slice(0, Math.max(0, currentIndex));
 
   return (
     <section className="flex flex-col gap-4 p-4">
@@ -108,6 +108,12 @@ export function QueuePage() {
           <ul>{upcoming.map(({ entry, index }) => row(entry, index))}</ul>
         </section>
       )}
+      {previous.length > 0 ? (
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">{t('queue.previous')}</h2>
+          <ul>{previous.map(({ entry, index }) => row(entry, index))}</ul>
+        </section>
+      ) : null}
       <ConfirmDialog
         open={confirmClear}
         onOpenChange={setConfirmClear}

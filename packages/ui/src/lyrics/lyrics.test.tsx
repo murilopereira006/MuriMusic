@@ -1,5 +1,5 @@
 import { err, ok, type Lyrics } from '@murimusic/core';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -119,4 +119,15 @@ describe('LyricsView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(await screen.findByRole('button', { name: 'Primeira' })).toBeInTheDocument();
   });
+});
+
+it('offers to follow the current line after manual scrolling', async () => {
+  const catalog = new FakeCatalog();
+  catalog.lyricsResult = ok(synced);
+  await renderWithApp(<LyricsView track={track('t1', 'Alfa')} />, {
+    services: { catalog, player: new FakePlayer(posState(1500)) },
+  });
+  fireEvent.wheel(await screen.findByText('Primeira'));
+  await userEvent.click(screen.getByRole('button', { name: 'Acompanhar letra' }));
+  expect(screen.queryByText('Acompanhar letra')).toBeNull();
 });

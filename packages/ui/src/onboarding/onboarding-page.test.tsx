@@ -117,3 +117,11 @@ describe('OnboardingPage', () => {
     expect(screen.getByLabelText('Usuário')).toHaveValue('ana');
   });
 });
+
+it('can reveal and mask the password', async () => {
+  await setup();
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }));
+  expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'text');
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar senha' }));
+  expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password');
+});

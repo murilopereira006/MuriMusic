@@ -22,7 +22,7 @@ export function Slider({
 }: SliderProps) {
   return (
     <RadixSlider.Root
-      className="relative flex h-6 w-full touch-none items-center select-none"
+      className="relative flex h-6 pointer-coarse:h-11 w-full touch-none items-center select-none"
       value={[value]}
       max={Math.max(max, 1)}
       step={step}
@@ -34,7 +34,7 @@ export function Slider({
         if (next !== undefined) onValueCommit?.(next);
       }}
     >
-      <RadixSlider.Track className="relative h-1 grow rounded-full bg-[var(--color-surface-3)]">
+      <RadixSlider.Track className="relative h-1 grow rounded-full bg-[var(--control-edge)]">
         <RadixSlider.Range className="absolute h-full rounded-full bg-[var(--color-text)]" />
       </RadixSlider.Track>
       <RadixSlider.Thumb

@@ -1,3 +1,4 @@
+import { DownloadAction } from '../downloads/download-action';
 import { canEditPlaylist, type AppError, type Track } from '@murimusic/core';
 import { useT } from '@murimusic/i18n';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -104,6 +105,7 @@ export function TrackActions({ track }: { readonly track: Track }) {
           <Dialog.Description className="mb-2 truncate text-sm text-[var(--color-text-muted)]">
             {track.artist}
           </Dialog.Description>
+          <DownloadAction collection={{ kind: 'track', id: track.id }} tracks={[track]} />
           <ActionButton
             icon={<ListEnd aria-hidden="true" className="size-5" />}
             onClick={() => {

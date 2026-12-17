@@ -10,7 +10,7 @@ describe('SessionGate', () => {
     await renderWithApp(<SessionGate>{page}</SessionGate>, {
       services: { session: new FakeSession({ status: 'signed_out' }) },
     });
-    expect(screen.getByRole('heading', { name: 'Conectar ao Navidrome' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Entre para ouvir' })).toBeInTheDocument();
     expect(screen.queryByText('conteúdo protegido')).toBeNull();
   });
 

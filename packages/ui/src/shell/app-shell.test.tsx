@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -75,4 +76,35 @@ describe('AppShell', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Buscar' }));
     expect(screen.getByRole('main')).toHaveFocus();
   });
+});
+
+it('keeps the skip link inside the current route', async () => {
+  await renderAt('/search');
+  await userEvent.click(screen.getByText('Ir para o conteúdo'));
+  expect(screen.getByRole('main')).toHaveFocus();
+});
+
+it('provides direct saved music links and a collapsible rail', async () => {
+  await renderAt('/');
+  expect(screen.getByRole('link', { name: 'Downloads' })).toHaveAttribute('href', '/downloads');
+  await userEvent.click(screen.getByRole('button', { name: 'Recolher menu' }));
+  expect(screen.getByRole('button', { name: 'Expandir menu' })).toBeInTheDocument();
+});
+
+it('returns to the previous route', async () => {
+  await renderAt('/');
+  await userEvent.click(screen.getByText('Buscar'));
+  await userEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+  expect(screen.getByText('Página inicial')).toBeInTheDocument();
+});
+
+it('remembers the rail width and collapsed state', async () => {
+  localStorage.clear();
+  await renderAt('/');
+  const width = screen.getByRole('slider', { name: 'Largura do menu' });
+  await userEvent.click(width);
+  fireEvent.change(width, { target: { value: '232' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Recolher menu' }));
+  expect(localStorage.getItem('muri.rail.compact')).toBe('true');
+  expect(localStorage.getItem('muri.rail.width')).toBe('232');
 });

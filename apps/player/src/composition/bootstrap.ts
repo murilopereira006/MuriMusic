@@ -1,3 +1,5 @@
+import { desktopMedia } from './desktop-media';
+import { scopeDirName } from '@murimusic/storage';
 import { Capacitor } from '@capacitor/core';
 import { FetchTransport, type BinaryTransport, type HttpTransport } from '@murimusic/opensubsonic';
 import { MemoryMediaFiles } from '@murimusic/offline/testing';
@@ -114,10 +116,24 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
   const apis = new ApiProvider({ session, vault, transport });
 
   // The simulated engine is for the browser harness only; Tauri plays through the native engine.
+  const desktop = env.platform === 'tauri' ? env.tauriAudio : undefined;
+  const media = desktop
+    ? desktopMedia((path, operation) => desktop.invoke('media_file', { path, operation }))
+    : undefined;
   const engine = createAudioEngine({
     platform: env.platform,
     ...(env.tauriAudio === undefined ? {} : { bridge: env.tauriAudio }),
     resolver: {
+      ...(media
+        ? {
+            local: {
+              lookup: async (id: string) => {
+                const path = await downloads.localPath(id);
+                return path ? { kind: 'download' as const, uri: await media.location(path) } : null;
+              },
+            },
+          }
+        : {}),
       streamUrl: (trackId) => {
         const api = apis.peek();
         if (api === null) throw new Error('auth');
@@ -130,14 +146,24 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
     },
   });
   if (engine instanceof NativeAudioEngine) await engine.start();
+  // A previous account's queue must never be resolved against new credentials.
+  let queueStore: Promise<AtomicJsonStore> | null = null;
   const controller = new PlayerController({
     engine,
-    store: new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'player'),
+    store: {
+      read: async (key) => (await queueStore)?.read(key) ?? null,
+      writeAtomic: async (key, value) => {
+        await (await queueStore)?.writeAtomic(key, value);
+      },
+      remove: async (key) => {
+        await (await queueStore)?.remove(key);
+      },
+    },
   });
   await controller.start();
 
   // Media files live in memory on the web harness; native file adapters replace this per platform.
-  const files = new MemoryMediaFiles();
+  const files = media ?? new MemoryMediaFiles();
   const downloads = new AccountDownloads(async () => {
     const state = session.getState();
     if (state.status !== 'active') return err({ kind: 'auth', code: 40 });
@@ -148,7 +174,7 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       scope: state.profile.scope,
       files,
       binary: env.binaryTransport ?? new FetchTransport(),
-      dir: 'media',
+      dir: media ? await scopeDirName(state.profile.scope) : 'media',
       client: () => api.value.client,
       canDownload: () => {
         const current = session.getState();
@@ -187,6 +213,8 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
     const state = session.getState();
     const offlineNow = isOffline();
     if (state.status !== 'active') {
+      queueStore = null;
+      if (activeAccount !== null) void controller.clear().catch(() => undefined);
       activeAccount = null;
       downloads.deactivate();
       sync.deactivate();
@@ -195,7 +223,23 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       if (account !== activeAccount) {
         // New account (or first start): build its services once, not on every state change.
         activeAccount = account;
-        void downloads.activate();
+        queueStore = scopeDirName(state.profile.scope).then(
+          (dir) =>
+            new AtomicJsonStore(new LocalStorageFileSystem(env.storage, 'muri'), 'player-' + dir),
+        );
+        // Reattach only after API and media are ready. Never overwrite a new user selection.
+        void downloads
+          .activate()
+          .then(async (result) => {
+            if (
+              result.ok &&
+              account === activeAccount &&
+              controller.getState().queue.length === 0
+            ) {
+              await controller.start();
+            }
+          })
+          .catch(() => undefined);
         void sync.activate().then(() => (offlineNow ? undefined : sync.syncNow()));
       } else if (wasOffline && !offlineNow) {
         // Reconnect: replay what was queued offline, in order.
@@ -220,6 +264,9 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
       }),
       offline: downloads,
       player: createPlayerPort(controller),
+      ...(env.platform === 'tauri' && env.tauriAudio
+        ? { volume: desktopVolume(env.tauriAudio) }
+        : {}),
       downloads,
       playlists: createPlaylistsPort(apis, sync),
       favorites: createFavoritesPort(apis, sync),
@@ -229,5 +276,28 @@ export async function bootstrap(env: RuntimeEnvironment): Promise<Bootstrapped> 
     },
     i18n,
     session,
+  };
+}
+
+// Serialize commits so a delayed IPC response cannot overwrite a newer level.
+function desktopVolume(bridge: NativeBridge) {
+  let level = 100;
+  let last = Promise.resolve(true);
+  return {
+    get level() {
+      return level;
+    },
+    set(percent: number) {
+      last = last.then(async () => {
+        try {
+          const accepted = await bridge.invoke<boolean>('audio_set_volume', { percent });
+          if (accepted) level = percent;
+          return accepted;
+        } catch {
+          return false;
+        }
+      });
+      return last;
+    },
   };
 }

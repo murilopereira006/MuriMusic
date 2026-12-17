@@ -104,3 +104,8 @@ command!(audio_clear() => |e| { e.clear(); Ok::<(), String>(()) });
 pub fn audio_get_state(state: State<'_, AudioState>) -> Result<PlaybackState, String> {
     locked(&state, |e| e.state())
 }
+
+#[tauri::command]
+pub fn audio_set_volume(state: State<'_, AudioState>, percent: u8) -> Result<bool, String> {
+    locked(&state, |engine| engine.set_volume(percent))
+}

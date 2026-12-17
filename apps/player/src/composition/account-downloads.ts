@@ -87,6 +87,11 @@ export class AccountDownloads implements DownloadsPort {
     await this.current?.cancel(id);
   }
 
+  async localPath(id: string) {
+    const service = this.current;
+    const path = await service?.localPath(id);
+    return service === this.current ? (path ?? null) : null;
+  }
   downloadedAlbums() {
     return this.current?.downloadedAlbums() ?? [];
   }

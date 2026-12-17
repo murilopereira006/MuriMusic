@@ -46,7 +46,7 @@ export function TransportControls() {
         icon={<SkipBack aria-hidden="true" className="size-6" />}
         onClick={() => void player.previous()}
       />
-      <PlayPauseButton className="size-14 bg-[var(--color-text)] text-[var(--color-bg)] hover:bg-[var(--color-text)]" />
+      <PlayPauseButton className="size-12 bg-[var(--color-accent)] text-[var(--color-on-accent)] hover:bg-[var(--accent-hover)]" />
       <IconButton
         label={t('player.next')}
         icon={<SkipForward aria-hidden="true" className="size-6" />}

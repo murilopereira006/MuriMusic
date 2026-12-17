@@ -134,3 +134,32 @@ describe('PlayerPage', () => {
     expect(player.calls).toEqual(['previous']);
   });
 });
+
+it('opens the queue directly from the transport', async () => {
+  await renderWithApp(<MiniPlayer />, { services: { player: new FakePlayer(state()) } });
+  expect(screen.getByRole('link', { name: 'Abrir fila' })).toHaveAttribute('href', '/queue');
+});
+
+it('exposes engine seconds on the persistent scrubber', async () => {
+  await renderWithApp(<MiniPlayer />, { services: { player: new FakePlayer(state()) } });
+  expect(screen.getByRole('slider', { name: 'Posição da faixa' })).toHaveAttribute(
+    'aria-valuenow',
+    '65',
+  );
+});
+
+it('exposes volume only for an output with volume support', async () => {
+  const values: number[] = [];
+  const volume = {
+    level: 100,
+    set: (value: number) => {
+      values.push(value);
+      return Promise.resolve(true);
+    },
+  };
+  await renderWithApp(<MiniPlayer />, { services: { player: new FakePlayer(state()), volume } });
+  const slider = screen.getByRole('slider', { name: 'Volume' });
+  slider.focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  expect(values).toEqual([99]);
+});

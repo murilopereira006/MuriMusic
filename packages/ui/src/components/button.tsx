@@ -8,11 +8,12 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-[var(--color-accent)] text-[var(--color-on-accent)] hover:brightness-110',
+        primary:
+          'bg-[var(--color-accent)] text-[var(--color-on-accent)] hover:bg-[var(--accent-hover)]',
         secondary:
           'bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-[var(--color-surface-3)]',
         ghost: 'bg-transparent text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-        danger: 'bg-[var(--color-danger)] text-white hover:brightness-110',
+        danger: 'bg-[var(--destructive)] text-white hover:brightness-110',
       },
     },
     defaultVariants: { variant: 'primary' },

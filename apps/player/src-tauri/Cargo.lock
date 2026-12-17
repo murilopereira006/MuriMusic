@@ -1928,8 +1928,10 @@ version = "0.1.0"
 dependencies = [
  "native-tls",
  "rodio",
+ "rustix",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "ureq",

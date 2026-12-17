@@ -17,6 +17,8 @@ pub fn run() {
             commands::audio_pause,
             commands::audio_stop,
             commands::audio_seek,
+            commands::audio_set_volume,
+            media::media_file,
             commands::audio_next,
             commands::audio_previous,
             commands::audio_set_shuffle,
@@ -32,3 +34,4 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running Muri Music");
 }
+mod media;

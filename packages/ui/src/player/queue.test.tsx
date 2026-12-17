@@ -75,3 +75,12 @@ describe('QueuePage', () => {
     expect(player.calls).toEqual(['clear']);
   });
 });
+
+it('does not label previous tracks as upcoming', async () => {
+  const player = new FakePlayer(
+    view([track('a', 'Alfa'), track('b', 'Beta'), track('c', 'Gama')], 'e1'),
+  );
+  await renderWithApp(<QueuePage />, { services: { player } });
+  expect(within(screen.getByRole('region', { name: 'A seguir' })).queryByText('Alfa')).toBeNull();
+  expect(screen.getByText('Alfa')).toBeInTheDocument();
+});

@@ -1,3 +1,5 @@
+import { VirtualList } from '../components/virtual-list';
+import { TrackRow } from '../components/track-row';
 import type { DownloadJobView } from './ports';
 import { useT, type MessageKey } from '@murimusic/i18n';
 import { Pause, Play, RotateCcw, Trash2, X } from 'lucide-react';
@@ -69,8 +71,9 @@ function JobRow({ job }: { readonly job: DownloadJobView }) {
 
 export function DownloadsPage() {
   const t = useT();
-  const { downloads } = useServices();
+  const { downloads, player, catalog } = useServices();
   const view = useDownloads();
+  const tracks = view.tracks ?? [];
   const size = useSize();
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -79,8 +82,23 @@ export function DownloadsPage() {
   ).map((value) => ({ value, label: t(`downloads.quality.${value}` as MessageKey) }));
 
   return (
-    <section className="flex flex-col gap-6 p-4">
+    <section className="flex max-w-4xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">{t('downloads.title')}</h1>
+      {tracks.length > 0 ? (
+        <VirtualList
+          items={tracks}
+          label={t('home.downloaded')}
+          rowHeight={60}
+          getKey={(track) => track.id}
+          renderRow={(track, index) => (
+            <TrackRow
+              track={track}
+              coverUrl={catalog.coverUrl(track.coverArt, 100)}
+              onPlay={() => void player.playTracks(tracks, index)}
+            />
+          )}
+        />
+      ) : null}
 
       <RadioGroup
         legend={t('downloads.quality')}
